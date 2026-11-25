@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kursus Isyarat - Kamus Bisindo</title>
     <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1a1a1a">
     
     <style>
@@ -21,8 +23,8 @@
             --btn-hover: #3a3a3a; --shadow: rgba(0,0,0,0.3); --subtext-color: #aaaaaa;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; min-height: 100vh; padding: 16px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; min-height: 100vh; padding: 16px; transition: background 0.3s, color 0.3s; }
         .app-container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
 
         /* Navigasi */
@@ -56,16 +58,43 @@
 
         /* Kuis Elements */
         .options-grid { display: flex; flex-direction: column; gap: 10px; }
-        .option-btn { background: var(--btn-bg); border: 2px solid var(--border-color); border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; text-align: left; display: flex; justify-content: space-between; color: var(--text-color); }
+        .option-btn { background: var(--btn-bg); border: 2px solid var(--border-color); border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; text-align: left; display: flex; justify-content: space-between; color: var(--text-color); transition: all 0.2s; }
         .option-btn.correct { background-color: rgba(46, 204, 113, 0.15); border-color: var(--accent-green); color: var(--accent-green); }
-        .option-btn.wrong { background-color: rgba(231, 76, 60, 0.15); border-color: var(--accent-red); color: var(--accent-red); }
+        .option-btn.wrong { background-color: rgba(231, 76, 60, 0.15); border-color: var(--accent-red); color: var(--accent-red); animation: shake 0.4s; }
         .option-btn.disabled { opacity: 0.5; pointer-events: none; }
 
-        /* Video Container */
-        .iframe-wrapper { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #000; }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Video Container & Kotak Penutup */
+        .iframe-wrapper { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #000; }
         .iframe-wrapper iframe { width: 100%; height: 100%; border: none; }
-        .video-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+        .cover-overlay {
+            position: absolute;
+            background: rgba(24, 24, 27, 0.94);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            z-index: 10;
+            pointer-events: none;
+            user-select: none;
+        }
+        .video-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
         .action-btn { background: var(--btn-bg); border: 1.5px solid var(--border-color); border-radius: 20px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text-color); }
+        .action-btn:hover { background: var(--btn-hover); }
 
         /* Result Screen */
         .stars-container { font-size: 50px; letter-spacing: 5px; margin: 10px 0; color: var(--border-color); text-shadow: 0 4px 10px rgba(0,0,0,0.1); }
@@ -133,7 +162,6 @@
             <div class="stars-container" id="resStars">⭐⭐⭐</div>
             <div class="score-text" id="resScore">Akurasi: 100%</div>
             
-            <!-- Pesan jika gagal -->
             <p id="failMsg" class="hidden" style="color: var(--accent-red); font-weight: 600; font-size: 14px; margin-bottom: 20px;">
                 Butuh minimal 2 Bintang (Akurasi 75%) untuk lulus.
             </p>
@@ -145,12 +173,21 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <script>
+        // Tema Sistem
+        function initTheme() {
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+                document.body.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            });
+        }
+        initTheme();
+
         // Data Global
         const STORAGE_KEY = 'bisindo_course_data_v2';
         let allWords = [];
         let levelsData = {}; 
         
-        // Memuat Progres Pemain (Level Terbuka & Rekam Bintang)
         let courseProgress = { unlocked: 1, stars: {} };
         try {
             let saved = localStorage.getItem(STORAGE_KEY);
@@ -162,12 +199,20 @@
         let currentLevel = 1;
         let currentView = 'map'; 
 
-        // State Sesi & Poin Kesalahan (Nilai gabungan)
+        // State Sesi & Poin Kesalahan
         let fcDeck = []; let fcTotal = 0; let fcCurrent = null;
         let fcMistakes = 0; let hasGuessedWrongFc = false;
 
         let qzDeck = []; let qzTotal = 0; let qzCurrent = null;
         let qzMistakes = 0; let hasGuessedWrongQz = false;
+
+        // Preset Kotak Penutup (sesuai generator.html)
+        const COVER_PRESETS = {
+            'BAWAH': { left: 10, top: 72, width: 80, height: 22 },
+            'ATAS': { left: 10, top: 6, width: 80, height: 20 },
+            'ATAS-KIRI': { left: 4, top: 6, width: 42, height: 20 },
+            'ATAS-KANAN': { left: 54, top: 6, width: 42, height: 20 }
+        };
 
         const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSx8Kb-ezyZdVw46ruREAydDcWtquytEFrWomKc9zdMgOG0dGbElZz8NmVDMGpvgSJmY9fSDV18LVty/pub?output=csv';
 
@@ -182,7 +227,8 @@
                     let word = row[0].trim();
                     let html = row[1] ? row[1].trim() : "";
                     let isQuiz = row[3] ? row[3].trim().toUpperCase() === "YA" : false;
-                    let levelNum = row[7] ? parseInt(row[7].trim()) : null; 
+                    let levelNum = row[7] ? parseInt(row[7].trim()) : null; // Kolom H (Index 7)
+                    let coverConfig = row[8] ? row[8].trim() : ""; // Kolom I (Index 8)
 
                     allWords.push(word);
 
@@ -194,7 +240,8 @@
                             isQuiz: isQuiz,
                             wrong1: row[4] ? row[4].trim() : null,
                             wrong2: row[5] ? row[5].trim() : null,
-                            wrong3: row[6] ? row[6].trim() : null
+                            wrong3: row[6] ? row[6].trim() : null,
+                            cover: coverConfig
                         });
                     }
                 });
@@ -245,7 +292,6 @@
                 let btn = document.createElement('div');
                 let isUnlocked = i <= courseProgress.unlocked;
                 
-                // Ambil rekam bintang dari localStorage
                 let starRecord = courseProgress.stars[i] || 0;
                 let starDisplayHtml = "";
                 
@@ -253,7 +299,6 @@
                 else if (starRecord === 2) starDisplayHtml = "<span class='star-display'>⭐⭐<span style='opacity:0.2'>⭐</span></span>";
                 else if (starRecord === 1) starDisplayHtml = "<span class='star-display'>⭐<span style='opacity:0.2'>⭐⭐</span></span>";
                 
-                // Jika sudah ada bintang, tampilkan bintang. Jika belum, tampilkan Play atau Gembok
                 let rightIcon = isUnlocked ? (starDisplayHtml ? starDisplayHtml : '▶') : '🔒';
 
                 btn.className = `level-btn ${isUnlocked ? 'unlocked' : 'locked'}`;
@@ -277,13 +322,13 @@
             let levelItems = levelsData[lvl];
             
             fcDeck = []; qzDeck = [];
-            fcMistakes = 0; qzMistakes = 0; // Reset kesalahan
+            fcMistakes = 0; qzMistakes = 0;
 
             levelItems.forEach(item => {
                 fcDeck.push(item);
                 if (item.isQuiz) {
-                    fcDeck.push(item); // 2x flashcard untuk soal khusus
-                    qzDeck.push(item); // Masuk kuis
+                    fcDeck.push(item);
+                    qzDeck.push(item);
                 }
             });
 
@@ -309,15 +354,13 @@
             }
 
             fcCurrent = fcDeck.shift();
-            hasGuessedWrongFc = false; // Reset cek salah tiap ganti kartu
+            hasGuessedWrongFc = false;
             
-            // Update Progress
             let completed = fcTotal - (fcDeck.length + 1);
             let pct = Math.round((completed / fcTotal) * 100);
             document.getElementById('fcProgressFill').style.width = pct + '%';
             document.getElementById('fcProgressTxt').innerText = pct + '%';
 
-            // Reset UI
             document.getElementById('fcWord').innerText = fcCurrent.word;
             document.getElementById('fcShowAnswerBtn').classList.remove('hidden');
             document.getElementById('fcAnswerSection').classList.add('hidden');
@@ -327,21 +370,25 @@
 
         function fcShowAnswer() {
             document.getElementById('fcShowAnswerBtn').classList.add('hidden');
-            document.getElementById('fcContent').classList.add('hidden'); // Sembunyikan kata agar fokus ke video
+            document.getElementById('fcContent').classList.add('hidden');
             document.getElementById('fcAnswerSection').classList.remove('hidden');
             
-            const vData = getFirstVideoParams(fcCurrent.rawHtml);
+            const vData = getFirstVideoParams(fcCurrent.rawHtml, false);
             document.getElementById('fcVideoContainer').innerHTML = vData ? 
-                `<div class="iframe-wrapper">${vData.iframeHtml}</div>` : '<p>Video error</p>';
+                `<div class="iframe-wrapper">${vData.iframeHtml}</div>
+                 <div class="video-actions">
+                     <button class="action-btn" onclick="let i=document.querySelector('#fcVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 0.5, false);">🐢 Lambat</button>
+                     <button class="action-btn" onclick="let i=document.querySelector('#fcVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 1, false);">🔄 Ulangi</button>
+                 </div>` : '<p>Video error</p>';
         }
 
         function fcNextCard(isRemembered) {
             if (!isRemembered) {
                 if (!hasGuessedWrongFc) {
-                    fcMistakes++; // Catat salah (memotong nilai akhir)
+                    fcMistakes++;
                     hasGuessedWrongFc = true; 
                 }
-                fcDeck.push(fcCurrent); // Lempar ke belakang
+                fcDeck.push(fcCurrent);
             }
             loadNextFc();
         }
@@ -356,19 +403,30 @@
             qzCurrent = qzDeck.shift();
             hasGuessedWrongQz = false;
 
-            // Update Progress
             let completed = qzTotal - (qzDeck.length + 1);
             let pct = Math.round((completed / qzTotal) * 100);
             document.getElementById('qzProgressFill').style.width = pct + '%';
             document.getElementById('qzProgressTxt').innerText = pct + '%';
 
-            // Render Video
-            const vData = getFirstVideoParams(qzCurrent.rawHtml);
+            // Render Video (Otomatis Bisu + Kotak Penutup Kolom I)
+            const vData = getFirstVideoParams(qzCurrent.rawHtml, true);
+            const coverHtml = buildCoverOverlayHtml(qzCurrent.cover);
+
             document.getElementById('qzVideoContainer').innerHTML = vData ? 
-                `<div class="iframe-wrapper">${vData.iframeHtml}</div>
+                `<div class="iframe-wrapper">
+                     ${vData.iframeHtml}
+                     ${coverHtml}
+                 </div>
                  <div class="video-actions">
-                     <button class="action-btn" onclick="let i=document.querySelector('#qzVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 1);">🔄 Ulangi Video</button>
+                     <button class="action-btn" onclick="let i=document.querySelector('#qzVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 0.5, true);">🐢 Lambat</button>
+                     <button class="action-btn" onclick="let i=document.querySelector('#qzVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 1, true);">🔄 Ulangi</button>
                  </div>` : '';
+
+            // Paksa mute via API setelah iframe termuat
+            const qzIframe = document.querySelector('#qzVideoContainer iframe');
+            if (qzIframe) {
+                qzIframe.onload = () => sendMuteCommand(qzIframe);
+            }
 
             // Generate Pilihan
             let options = generateOptions(qzCurrent);
@@ -378,7 +436,7 @@
             options.forEach(opt => {
                 let btn = document.createElement('button');
                 btn.className = 'option-btn';
-                btn.innerHTML = `<span>${opt}</span>`;
+                btn.innerHTML = `<span>${escapeHtml(opt)}</span>`;
                 btn.onclick = () => checkQzAnswer(btn, opt === qzCurrent.word);
                 container.appendChild(btn);
             });
@@ -431,11 +489,10 @@
             }
         }
 
-        // 7. HASIL & SKOR (Gabungan FC + Kuis)
+        // 7. HASIL & SKOR
         function showResult() {
             switchView('result');
             
-            // Hitung Akurasi (Berdasarkan jumlah kemunculan awal)
             let totalItems = fcTotal + qzTotal; 
             let totalMistakes = fcMistakes + qzMistakes;
             let accuracy = 100;
@@ -467,14 +524,12 @@
             const failMsg = document.getElementById('failMsg');
             const actionBtn = document.getElementById('resActionBtn');
 
-            // Logika Kelulusan (Minimal 2 Bintang)
             if (starsEarned >= 2) {
                 failMsg.classList.add('hidden');
                 actionBtn.innerText = "Lanjutkan";
                 actionBtn.classList.remove('retry-btn');
                 actionBtn.onclick = finishLevel;
 
-                // Buka Level Berikutnya jika ini adalah batas tertinggi
                 if (currentLevel === courseProgress.unlocked) {
                     courseProgress.unlocked++;
                 }
@@ -482,10 +537,9 @@
                 failMsg.classList.remove('hidden');
                 actionBtn.innerText = "🔄 Ulangi Level";
                 actionBtn.classList.add('retry-btn');
-                actionBtn.onclick = () => startLevel(currentLevel); // Ulangi level yg sama
+                actionBtn.onclick = () => startLevel(currentLevel);
             }
 
-            // Simpan skor bintang tertinggi untuk level ini
             let prevStars = courseProgress.stars[currentLevel] || 0;
             if (starsEarned > prevStars) {
                 courseProgress.stars[currentLevel] = starsEarned;
@@ -496,37 +550,86 @@
 
         function finishLevel() {
             switchView('map');
-            renderMap(); // Render ulang agar UI peta diperbarui dengan bintang/gembok terbaru
+            renderMap();
         }
 
-        // 8. UTILITAS
-        function getFirstVideoParams(rawHtml) {
+        // 8. UTILITAS VIDEO, MUTE, & KOTAK PENUTUP
+        function parseCoverConfig(coverStr) {
+            if (!coverStr) return null;
+            const clean = coverStr.trim().toUpperCase();
+            if (!clean || clean === 'NONE' || clean === 'TIDAK') return null;
+            if (COVER_PRESETS[clean]) return COVER_PRESETS[clean];
+
+            const parts = clean.split(',').map(p => parseFloat(p.trim()));
+            if (parts.length === 4 && parts.every(n => !isNaN(n))) {
+                return {
+                    left: Math.max(0, Math.min(100, parts[0])),
+                    top: Math.max(0, Math.min(100, parts[1])),
+                    width: Math.max(1, Math.min(100, parts[2])),
+                    height: Math.max(1, Math.min(100, parts[3]))
+                };
+            }
+            return null;
+        }
+
+        function buildCoverOverlayHtml(coverStr) {
+            const box = parseCoverConfig(coverStr);
+            if (!box) return '';
+            return `<div class="cover-overlay" style="left:${box.left}%; top:${box.top}%; width:${box.width}%; height:${box.height}%;">🙈 Tebak Isyarat</div>`;
+        }
+
+        function getFirstVideoParams(rawHtml, shouldMute = false) {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = rawHtml;
             const iframe = tempDiv.querySelector('iframe');
             if (!iframe) return null;
 
-            let src = iframe.getAttribute('src');
+            let src = iframe.getAttribute('src') || '';
             if (src && !src.includes('enablejsapi=1')) {
                 src += (src.includes('?') ? '&' : '?') + 'enablejsapi=1';
-                iframe.setAttribute('src', src);
             }
+            if (shouldMute && src && !src.includes('mute=1')) {
+                src += (src.includes('?') ? '&' : '?') + 'mute=1';
+            }
+            iframe.setAttribute('src', src);
 
-            let videoId = null, seconds = 0;
-            let vMatch = src.match(/embed\/([a-zA-Z0-9_-]+)/);
-            if (vMatch) videoId = vMatch[1];
+            let seconds = 0;
             let startMatch = src.match(/[?&]start=(\d+)/);
             if (startMatch) seconds = parseInt(startMatch[1]);
             
             return { iframeHtml: iframe.outerHTML, seconds };
         }
 
-        function replayVideo(iframe, seconds, speed = 1) {
+        function sendMuteCommand(iframe) {
+            if (!iframe || !iframe.contentWindow) return;
+            iframe.contentWindow.postMessage(JSON.stringify({
+                event: 'command',
+                func: 'mute',
+                args: []
+            }), '*');
+        }
+
+        function replayVideo(iframe, seconds, speed = 1, shouldMute = false) {
             if (!iframe) return;
             let src = iframe.src;
-            src = src.replace(/([?&])start=\d+/, '$1').replace(/([?&])autoplay=1/, '$1');
-            src = src.replace(/&&/g, '&').replace(/\?&/g, '?');
-            iframe.src = src + (src.includes('?') ? '&' : '?') + 'start=' + seconds + '&autoplay=1';
+            src = src.replace(/([?&])start=\d+/, '$1').replace(/([?&])autoplay=1/, '$1').replace(/([?&])mute=1/, '$1');
+            src = src.replace(/&&/g, '&').replace(/\?&/g, '?').replace(/[?&]$/, '');
+            
+            let params = [`start=${seconds}`, 'autoplay=1'];
+            if (shouldMute) params.push('mute=1');
+            
+            iframe.src = src + (src.includes('?') ? '&' : '?') + params.join('&');
+
+            setTimeout(() => {
+                if (shouldMute) sendMuteCommand(iframe);
+                if (speed !== 1 && iframe.contentWindow) {
+                    iframe.contentWindow.postMessage(JSON.stringify({
+                        event: 'command',
+                        func: 'setPlaybackRate',
+                        args: [speed]
+                    }), '*');
+                }
+            }, 1500);
         }
 
         function shuffleArray(array) {
@@ -534,6 +637,10 @@
                 const j = Math.floor(Math.random() * (i + 1));
                 [array[i], array[j]] = [array[j], array[i]];
             }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
     </script>
 </body>
