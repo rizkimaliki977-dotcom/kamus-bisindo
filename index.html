@@ -7,10 +7,10 @@
 
     <!-- Meta Tag & SEO -->
     <meta name="google-site-verification" content="n4z6tUYmfdudDx18x6gs7rpIV6Z4PzfUUh5bqYQh8m0" />
-    <meta name="description" content="Kamus Bahasa Isyarat Indonesia (Bisindo) interaktif online lengkap dengan video YouTube, timestamp, dan fitur kuis tebak isyarat gratis.">
+    <meta name="description" content="Kamus Bahasa Isyarat Indonesia (Bisindo) interaktif online lengkap dengan video YouTube, kursus berlevel, dan latihan kuis gratis.">
     <meta name="keywords" content="kamus bisindo, bahasa isyarat indonesia, belajar bisindo, isyarat indonesia, tebak isyarat, kuis bisindo">
 
-    <!-- Open Graph untuk Tampilan Preview di WhatsApp & Media Sosial -->
+    <!-- Open Graph -->
     <meta property="og:title" content="Kamus Bahasa Isyarat Indonesia (Bisindo)">
     <meta property="og:description" content="Cari kosakata dan pelajari bahasa isyarat Indonesia secara interaktif dan gratis.">
     <meta property="og:type" content="website">
@@ -60,7 +60,7 @@
             --btn-hover: #3a3a3a;
             --shadow: rgba(0,0,0,0.3);
             --subtext-color: #aaaaaa;
-            --accent-blue: #2980b9;
+            --accent-blue: #5dade2;
         }
 
         * {
@@ -76,7 +76,7 @@
             display: flex;
             justify-content: center;
             min-height: 100vh;
-            padding: 16px;
+            padding: 16px 16px calc(92px + env(safe-area-inset-bottom)) 16px;
             transition: background 0.3s, color 0.3s;
         }
 
@@ -160,18 +160,18 @@
             justify-content: center;
         }
 
-        /* Navigasi Kotak */
+        /* Navigasi Kategori Kamus (3 Tombol Sejajar) */
         .main-nav-bar {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
         }
 
         .nav-btn {
             background-color: var(--card-bg);
             border: 1.5px solid var(--border-color);
-            padding: 18px 12px;
-            font-size: 13px;
+            padding: 15px 8px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--text-color);
             cursor: pointer;
@@ -184,7 +184,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         .nav-btn:hover {
@@ -198,7 +198,7 @@
             font-size: 15px;
             font-weight: 600;
             color: var(--text-color);
-            margin-top: 24px; 
+            margin-top: 22px; 
             margin-bottom: 8px;
         }
 
@@ -248,7 +248,7 @@
             background-color: var(--bg-color);
         }
 
-        /* Video Container */
+        /* Video Container & Touch Shield */
         .video-item {
             display: flex;
             flex-direction: column;
@@ -269,6 +269,7 @@
         }
 
         .iframe-container {
+            position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
             border-radius: 12px;
@@ -281,6 +282,17 @@
             width: 100%;
             height: 100%;
             border: none;
+            display: block;
+        }
+
+        .touch-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            background: transparent;
+            pointer-events: none;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .action-buttons {
@@ -294,11 +306,11 @@
         .action-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             background-color: var(--btn-bg);
             border: 1.5px solid var(--border-color);
             border-radius: 20px;
-            padding: 8px 14px;
+            padding: 8px 13px;
             font-size: 12px;
             font-weight: 600;
             color: var(--text-color);
@@ -324,8 +336,8 @@
             text-align: center;
             color: var(--subtext-color);
             font-size: 13px;
-            margin-top: 60px; /* Diturunkan lebih jauh */
-            padding: 30px 0 20px 0;
+            margin-top: 48px;
+            padding: 28px 0 12px 0;
             border-top: 1px solid var(--border-color);
         }
         
@@ -334,7 +346,7 @@
             justify-content: center;
             align-items: center;
             gap: 12px;
-            margin-top: 20px;
+            margin-top: 18px;
             font-weight: 600;
             font-size: 13px;
             flex-wrap: wrap;
@@ -357,6 +369,60 @@
         .footer-badge:hover {
             transform: translateY(-2px);
             background-color: var(--btn-hover);
+        }
+
+        /* Bilah 3 Tab Bawah */
+        .bottom-tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--header-bg);
+            border-top: 1.5px solid var(--border-color);
+            box-shadow: 0 -4px 16px var(--shadow);
+            z-index: 1500;
+            padding: 6px 12px calc(8px + env(safe-area-inset-bottom)) 12px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .bottom-tab-inner {
+            width: 100%;
+            max-width: 600px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 6px 4px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--subtext-color);
+            font-size: 11px;
+            font-weight: 700;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tab-item .tab-icon {
+            font-size: 20px;
+            line-height: 1.1;
+        }
+
+        .tab-item:hover {
+            background-color: var(--btn-hover);
+            color: var(--text-color);
+        }
+
+        .tab-item.active {
+            color: var(--accent-blue);
+            background-color: rgba(52, 152, 219, 0.12);
         }
 
         /* Modal */
@@ -429,7 +495,7 @@
             position: fixed;
             z-index: 3000;
             left: 50%;
-            bottom: 40px;
+            bottom: 95px;
             transform: translateX(-50%);
             font-size: 14px;
             font-weight: 500;
@@ -441,8 +507,8 @@
             animation: fadein 0.3s, fadeout 0.3s 2.5s;
         }
 
-        @keyframes fadein { from { bottom: 0; opacity: 0; } to { bottom: 40px; opacity: 1; } }
-        @keyframes fadeout { from { bottom: 40px; opacity: 1; } to { bottom: 0; opacity: 0; } }
+        @keyframes fadein { from { bottom: 60px; opacity: 0; } to { bottom: 95px; opacity: 1; } }
+        @keyframes fadeout { from { bottom: 95px; opacity: 1; } to { bottom: 60px; opacity: 0; } }
     </style>
 </head>
 <body>
@@ -470,13 +536,11 @@
 
         <!-- HALAMAN UTAMA -->
         <div id="homeView">
-            <!-- Navigasi Kotak Grid -->
+            <!-- Navigasi Kamus (3 Tombol Sejajar) -->
             <div class="main-nav-bar">
                 <a href="abjad.html" class="nav-btn">🔤 A-Z</a>
                 <a href="kategori.html" class="nav-btn">🏷️ Kategori</a>
                 <button class="nav-btn" onclick="showContohKalimat()">💬 Kalimat</button>
-                <a href="tebak.html" class="nav-btn">🧩 Tebak</a>
-                <a href="kuis.html" class="nav-btn" style="grid-column: span 2; border-color: var(--accent-blue); background-color: rgba(52, 152, 219, 0.05);">🎯 KUIS PINTAR</a>
             </div>
 
             <!-- Isyarat Hari Ini -->
@@ -509,6 +573,24 @@
             </div>
         </div>
     </div>
+
+    <!-- Bilah 3 Tab Bawah -->
+    <nav class="bottom-tab-bar" aria-label="Navigasi Utama">
+        <div class="bottom-tab-inner">
+            <a href="index.html" class="tab-item active">
+                <span class="tab-icon">📖</span>
+                <span>Kamus</span>
+            </a>
+            <a href="kursus.html" class="tab-item">
+                <span class="tab-icon">🗺️</span>
+                <span>Peta Level</span>
+            </a>
+            <a href="latihan.html" class="tab-item">
+                <span class="tab-icon">🏋️</span>
+                <span>Pojok Latihan</span>
+            </a>
+        </div>
+    </nav>
 
     <!-- Modal Dialog -->
     <div id="shareModal" class="modal-backdrop" onclick="if(event.target===this) closeShareModal()">
@@ -549,6 +631,70 @@
             }
         });
 
+        // Listener Status Pemutar YouTube (Jeda/Putar & Touch Shield)
+        window.addEventListener('message', function(event) {
+            if (!event.origin || !event.origin.includes('youtube.com')) return;
+            try {
+                const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+                if (data && data.event === 'infoDelivery' && data.info && typeof data.info.playerState !== 'undefined') {
+                    document.querySelectorAll('.video-item iframe').forEach(ifr => {
+                        if (ifr.contentWindow === event.source) {
+                            handlePlayerStateChange(ifr, data.info.playerState);
+                        }
+                    });
+                }
+            } catch (e) {}
+        });
+
+        function handlePlayerStateChange(iframe, state) {
+            const videoItem = iframe.closest('.video-item');
+            if (!videoItem) return;
+            const shield = videoItem.querySelector('.touch-shield');
+            const toggleBtn = videoItem.querySelector('.toggle-play-btn');
+
+            if (state === 1) { // Sedang diputar
+                iframe.dataset.playing = '1';
+                if (shield) shield.style.pointerEvents = 'auto';
+                if (toggleBtn) toggleBtn.innerText = '⏸ Jeda';
+            } else if (state === 2 || state === 0) { // Dijeda atau selesai
+                iframe.dataset.playing = '0';
+                if (shield) shield.style.pointerEvents = 'auto';
+                if (toggleBtn) toggleBtn.innerText = '▶ Putar';
+            }
+        }
+
+        function togglePlayPause(triggerEl) {
+            const videoItem = triggerEl.closest('.video-item');
+            if (!videoItem) return;
+            const iframe = videoItem.querySelector('iframe');
+            const shield = videoItem.querySelector('.touch-shield');
+            const toggleBtn = videoItem.querySelector('.toggle-play-btn');
+            if (!iframe || !iframe.contentWindow) return;
+
+            const isPlaying = iframe.dataset.playing === '1';
+            const command = isPlaying ? 'pauseVideo' : 'playVideo';
+
+            iframe.contentWindow.postMessage(JSON.stringify({
+                event: 'command',
+                func: command,
+                args: []
+            }), '*');
+
+            iframe.dataset.playing = isPlaying ? '0' : '1';
+            if (shield) shield.style.pointerEvents = 'auto';
+            if (toggleBtn) toggleBtn.innerText = isPlaying ? '▶ Putar' : '⏸ Jeda';
+        }
+
+        function bindIframesInContainer(container) {
+            container.querySelectorAll('iframe').forEach(ifr => {
+                ifr.onload = () => {
+                    if (ifr.contentWindow) {
+                        ifr.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+                    }
+                };
+            });
+        }
+
         // Variabel Data
         let dictionaryData = [];
         let currentShareWord = '';
@@ -572,7 +718,6 @@
                             };
                         });
                     
-                    // Update Jumlah Total Isyarat di Footer
                     const countEl = document.getElementById('totalWordCount');
                     if (countEl) countEl.innerText = dictionaryData.length;
 
@@ -697,6 +842,29 @@
             }
         }
 
+        function buildCleanYoutubeSrc(rawSrc, opts = {}) {
+            if (!rawSrc) return '';
+            try {
+                const url = new URL(rawSrc, window.location.origin);
+                url.searchParams.set('controls', '0');
+                url.searchParams.set('rel', '0');
+                url.searchParams.set('playsinline', '1');
+                url.searchParams.set('iv_load_policy', '3');
+                url.searchParams.set('enablejsapi', '1');
+                if (opts.start !== undefined && opts.start !== null) {
+                    url.searchParams.set('start', String(opts.start));
+                }
+                if (opts.autoplay) {
+                    url.searchParams.set('autoplay', '1');
+                } else {
+                    url.searchParams.delete('autoplay');
+                }
+                return url.toString();
+            } catch (e) {
+                return rawSrc;
+            }
+        }
+
         function parseYoutubeData(iframeSrc) {
             let videoId = null, seconds = 0;
             if (iframeSrc) {
@@ -750,16 +918,12 @@
 
             let html = '';
             for (let i = 0; i < iframes.length; i++) {
-                let src = iframes[i].getAttribute('src') || '';
-                
-                if (src && !src.includes('enablejsapi=1')) {
-                    let separator = src.includes('?') ? '&' : '?';
-                    src += separator + 'enablejsapi=1';
-                    iframes[i].setAttribute('src', src);
-                }
+                let rawSrc = iframes[i].getAttribute('src') || '';
+                let cleanSrc = buildCleanYoutubeSrc(rawSrc);
+                iframes[i].setAttribute('src', cleanSrc);
 
                 let label = iframes.length > 1 ? `ISYARAT ${i + 1}` : 'ISYARAT';
-                let parsed = parseYoutubeData(src);
+                let parsed = parseYoutubeData(cleanSrc);
                 let timeFormatted = formatSeconds(parsed.seconds);
 
                 html += `
@@ -767,44 +931,53 @@
                         <div class="video-label">${label}</div>
                         <div class="iframe-container">
                             ${iframes[i].outerHTML}
+                            <div class="touch-shield" onclick="togglePlayPause(this)" title="Ketuk untuk Jeda / Putar"></div>
                         </div>
                         <div class="action-buttons">
+                            <button class="action-btn toggle-play-btn" onclick="togglePlayPause(this)">
+                                ▶ Putar
+                            </button>
+                            <button class="action-btn" onclick="let videoItem = this.closest('.video-item'); replayVideo(videoItem, ${parsed.seconds}, 0.5);" title="Putar Lambat 0.5x">
+                                🐢 Lambat
+                            </button>
+                            <button class="action-btn" onclick="let videoItem = this.closest('.video-item'); replayVideo(videoItem, ${parsed.seconds}, 1);" title="Putar Normal">
+                                🔄 ${timeFormatted}
+                            </button>
                             <button class="action-btn" onclick="openShareModal('${escapeJs(item.word)}', '${escapeJs(parsed.watchUrl)}')">
-                                🔗 Salin Tautan
+                                🔗 Salin
                             </button>
                             <a class="action-btn" href="${parsed.watchUrl}" target="_blank" rel="noopener">
                                 ▶ YouTube
                             </a>
-                            <button class="action-btn" onclick="let iframe = this.closest('.video-item').querySelector('iframe'); replayVideo(iframe, ${parsed.seconds}, 0.5);" title="Putar Lambat 0.5x">
-                                🐢 Lambat
-                            </button>
-                            <button class="action-btn" onclick="let iframe = this.closest('.video-item').querySelector('iframe'); replayVideo(iframe, ${parsed.seconds}, 1);" title="Putar Normal">
-                                🔄 ${timeFormatted}
-                            </button>
                         </div>
                     </div>
                 `;
             }
             bodyContainer.innerHTML = html;
+            bindIframesInContainer(bodyContainer);
         }
 
-        function replayVideo(iframeElement, seconds, speed = 1) {
+        function replayVideo(videoItem, seconds, speed = 1) {
+            if (!videoItem) return;
+            const iframeElement = videoItem.querySelector('iframe');
+            const shield = videoItem.querySelector('.touch-shield');
+            const toggleBtn = videoItem.querySelector('.toggle-play-btn');
             if (!iframeElement) return;
-            
-            let src = iframeElement.src;
-            src = src.replace(/([?&])start=\d+/, '$1').replace(/([?&])autoplay=1/, '$1');
-            src = src.replace(/&&/g, '&').replace(/\?&/g, '?');
-            
-            let separator = src.includes('?') ? '&' : '?';
-            iframeElement.src = src + separator + 'start=' + seconds + '&autoplay=1';
+
+            iframeElement.src = buildCleanYoutubeSrc(iframeElement.src, { start: seconds, autoplay: true });
+            iframeElement.dataset.playing = '1';
+            if (shield) shield.style.pointerEvents = 'auto';
+            if (toggleBtn) toggleBtn.innerText = '⏸ Jeda';
 
             if (speed !== 1) {
                 setTimeout(() => {
-                    iframeElement.contentWindow.postMessage(JSON.stringify({
-                        event: 'command',
-                        func: 'setPlaybackRate',
-                        args: [speed]
-                    }), '*');
+                    if (iframeElement.contentWindow) {
+                        iframeElement.contentWindow.postMessage(JSON.stringify({
+                            event: 'command',
+                            func: 'setPlaybackRate',
+                            args: [speed]
+                        }), '*');
+                    }
                 }, 1500); 
             }
         }
