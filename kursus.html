@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kursus Isyarat - Kamus Bisindo</title>
+    <title>Peta Level - Kamus Bisindo</title>
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="manifest" href="manifest.json">
@@ -21,24 +21,39 @@
             --bg-color: #121212; --text-color: #f0f0f0; --header-bg: #1e1e1e;
             --border-color: #333333; --card-bg: #1e1e1e; --btn-bg: #2d2d2d;
             --btn-hover: #3a3a3a; --shadow: rgba(0,0,0,0.3); --subtext-color: #aaaaaa;
+            --accent-blue: #5dade2;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; min-height: 100vh; padding: 16px; transition: background 0.3s, color 0.3s; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px 16px calc(92px + env(safe-area-inset-bottom)) 16px;
+            transition: background 0.3s, color 0.3s;
+        }
+        body.in-session {
+            padding-bottom: 24px;
+        }
         .app-container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
 
-        /* Navigasi */
+        /* Navigasi Atas */
         .top-bar { display: flex; align-items: center; justify-content: space-between; background-color: var(--header-bg); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 10px var(--shadow); }
-        .back-btn { background-color: var(--btn-bg); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 8px 14px; font-weight: 700; color: var(--text-color); cursor: pointer; text-decoration: none; transition: background 0.2s; }
+        .back-btn { background-color: var(--btn-bg); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13px; color: var(--text-color); cursor: pointer; text-decoration: none; transition: background 0.2s; }
         .back-btn:hover { background-color: var(--btn-hover); }
-        .page-title { font-size: 16px; font-weight: 700; margin: 0; }
+        .page-title { font-size: 17px; font-weight: 700; margin: 0; }
+        .star-pill { background-color: rgba(241, 196, 15, 0.15); border: 1.5px solid rgba(241, 196, 15, 0.45); border-radius: 12px; padding: 6px 11px; font-size: 13px; font-weight: 800; color: var(--text-color); }
 
         /* Peta Level (Roadmap) */
-        .level-grid { display: flex; flex-direction: column; gap: 16px; padding: 20px 0; align-items: center; }
-        .level-btn { width: 100%; max-width: 320px; padding: 18px 24px; border-radius: 20px; border: 2px solid var(--border-color); background: var(--card-bg); font-size: 18px; font-weight: 800; cursor: pointer; transition: transform 0.2s; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px var(--shadow); color: var(--text-color); }
-        .level-btn.unlocked { border-color: var(--accent-blue); background-color: rgba(52, 152, 219, 0.05); }
+        .level-grid { display: flex; flex-direction: column; gap: 14px; padding: 8px 0 20px; align-items: center; }
+        .level-btn { width: 100%; max-width: 340px; padding: 18px 22px; border-radius: 20px; border: 2px solid var(--border-color); background: var(--card-bg); font-size: 17px; font-weight: 800; cursor: pointer; transition: transform 0.2s; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px var(--shadow); color: var(--text-color); }
+        .level-btn.unlocked { border-color: var(--accent-blue); background-color: rgba(52, 152, 219, 0.06); }
         .level-btn.unlocked:hover { transform: translateY(-3px); }
         .level-btn.locked { opacity: 0.6; cursor: not-allowed; background: var(--bg-color); }
+        .level-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+        .level-sub { font-size: 11px; font-weight: 600; color: var(--subtext-color); }
         .star-display { font-size: 16px; letter-spacing: 2px; }
 
         /* Layout Permainan Umum */
@@ -71,9 +86,19 @@
             100% { transform: translateX(0); }
         }
 
-        /* Video Container & Kotak Penutup */
+        /* Video Container, Touch Shield & Kotak Penutup */
+        .video-block { width: 100%; }
         .iframe-wrapper { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #000; }
-        .iframe-wrapper iframe { width: 100%; height: 100%; border: none; }
+        .iframe-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
+        .touch-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            background: transparent;
+            pointer-events: none;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
         .cover-overlay {
             position: absolute;
             background: rgba(24, 24, 27, 0.94);
@@ -103,6 +128,46 @@
         .next-btn { background: var(--accent-blue); color: white; border: none; border-radius: 16px; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; }
         .retry-btn { background: var(--accent-red); color: white; }
 
+        /* Bilah 3 Tab Bawah */
+        .bottom-tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--header-bg);
+            border-top: 1.5px solid var(--border-color);
+            box-shadow: 0 -4px 16px var(--shadow);
+            z-index: 1500;
+            padding: 6px 12px calc(8px + env(safe-area-inset-bottom)) 12px;
+            display: flex;
+            justify-content: center;
+        }
+        .bottom-tab-inner {
+            width: 100%;
+            max-width: 600px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 6px 4px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--subtext-color);
+            font-size: 11px;
+            font-weight: 700;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-item .tab-icon { font-size: 20px; line-height: 1.1; }
+        .tab-item:hover { background-color: var(--btn-hover); color: var(--text-color); }
+        .tab-item.active { color: var(--accent-blue); background-color: rgba(52, 152, 219, 0.12); }
+
         .hidden { display: none !important; }
     </style>
 </head>
@@ -111,14 +176,15 @@
     <div class="app-container">
         <!-- Top Navigasi -->
         <div class="top-bar">
-            <button class="back-btn" onclick="handleBack()">← <span id="backText">Menu Utama</span></button>
-            <h1 class="page-title" id="headerTitle">Peta Kursus</h1>
-            <div style="width: 70px;"></div>
+            <button class="back-btn hidden" id="exitSessionBtn" onclick="handleBack()">← Keluar Level</button>
+            <div id="topLeftSpacer" style="width: 72px;"></div>
+            <h1 class="page-title" id="headerTitle">🗺️ Peta Kursus</h1>
+            <div class="star-pill" id="totalStarsBadge">⭐ 0</div>
         </div>
 
         <!-- VIEW 1: PETA LEVEL -->
         <div id="mapView">
-            <p id="loadingMsg" style="text-align:center; padding: 20px;">Memuat data level...</p>
+            <p id="loadingMsg" style="text-align:center; padding: 20px; color: var(--subtext-color);">Memuat data level...</p>
             <div class="level-grid" id="levelGrid"></div>
         </div>
 
@@ -136,7 +202,7 @@
             <button id="fcShowAnswerBtn" class="main-btn" onclick="fcShowAnswer()">👁️ Tampilkan Jawaban</button>
             
             <div id="fcAnswerSection" class="hidden">
-                <div id="fcVideoContainer"></div>
+                <div id="fcVideoContainer" class="video-block"></div>
                 <h3 style="font-size: 15px; margin: 20px 0 10px 0;">Apakah kamu ingat gerakannya?</h3>
                 <div class="eval-buttons">
                     <button class="eval-btn" style="color: var(--accent-red); border-color: var(--accent-red);" onclick="fcNextCard(false)">👎 Lupa</button>
@@ -152,7 +218,7 @@
                 <div class="progress-bg"><div class="progress-fill" id="qzProgressFill" style="width: 0%; background-color: var(--accent-green);"></div></div>
             </div>
             
-            <div id="qzVideoContainer"></div>
+            <div id="qzVideoContainer" class="video-block"></div>
             <div class="options-grid" id="qzOptionsContainer" style="margin-top: 16px;"></div>
         </div>
 
@@ -171,6 +237,24 @@
 
     </div>
 
+    <!-- Bilah 3 Tab Bawah -->
+    <nav class="bottom-tab-bar" id="bottomTabBar" aria-label="Navigasi Utama">
+        <div class="bottom-tab-inner">
+            <a href="index.html" class="tab-item">
+                <span class="tab-icon">📖</span>
+                <span>Kamus</span>
+            </a>
+            <a href="kursus.html" class="tab-item active">
+                <span class="tab-icon">🗺️</span>
+                <span>Peta Level</span>
+            </a>
+            <a href="latihan.html" class="tab-item">
+                <span class="tab-icon">🏋️</span>
+                <span>Pojok Latihan</span>
+            </a>
+        </div>
+    </nav>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <script>
         // Tema Sistem
@@ -182,6 +266,71 @@
             });
         }
         initTheme();
+
+        // Listener Status Pemutar YouTube (Jeda/Putar & Touch Shield)
+        window.addEventListener('message', function(event) {
+            if (!event.origin || !event.origin.includes('youtube.com')) return;
+            try {
+                const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+                if (data && data.event === 'infoDelivery' && data.info && typeof data.info.playerState !== 'undefined') {
+                    document.querySelectorAll('.video-block iframe').forEach(ifr => {
+                        if (ifr.contentWindow === event.source) {
+                            handlePlayerStateChange(ifr, data.info.playerState);
+                        }
+                    });
+                }
+            } catch (e) {}
+        });
+
+        function handlePlayerStateChange(iframe, state) {
+            const block = iframe.closest('.video-block');
+            if (!block) return;
+            const shield = block.querySelector('.touch-shield');
+            const toggleBtn = block.querySelector('.toggle-play-btn');
+
+            if (state === 1) {
+                iframe.dataset.playing = '1';
+                if (shield) shield.style.pointerEvents = 'auto';
+                if (toggleBtn) toggleBtn.innerText = '⏸ Jeda';
+            } else if (state === 2 || state === 0) {
+                iframe.dataset.playing = '0';
+                if (shield) shield.style.pointerEvents = 'auto';
+                if (toggleBtn) toggleBtn.innerText = '▶ Putar';
+            }
+        }
+
+        function togglePlayPause(triggerEl) {
+            const block = triggerEl.closest('.video-block');
+            if (!block) return;
+            const iframe = block.querySelector('iframe');
+            const shield = block.querySelector('.touch-shield');
+            const toggleBtn = block.querySelector('.toggle-play-btn');
+            if (!iframe || !iframe.contentWindow) return;
+
+            const isPlaying = iframe.dataset.playing === '1';
+            const command = isPlaying ? 'pauseVideo' : 'playVideo';
+
+            iframe.contentWindow.postMessage(JSON.stringify({
+                event: 'command',
+                func: command,
+                args: []
+            }), '*');
+
+            iframe.dataset.playing = isPlaying ? '0' : '1';
+            if (shield) shield.style.pointerEvents = 'auto';
+            if (toggleBtn) toggleBtn.innerText = isPlaying ? '▶ Putar' : '⏸ Jeda';
+        }
+
+        function bindVideoBlock(container, shouldMute = false) {
+            const ifr = container.querySelector('iframe');
+            if (!ifr) return;
+            ifr.onload = () => {
+                if (ifr.contentWindow) {
+                    ifr.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+                    if (shouldMute) sendMuteCommand(ifr);
+                }
+            };
+        }
 
         // Data Global
         const STORAGE_KEY = 'bisindo_course_data_v2';
@@ -206,7 +355,7 @@
         let qzDeck = []; let qzTotal = 0; let qzCurrent = null;
         let qzMistakes = 0; let hasGuessedWrongQz = false;
 
-        // Preset Kotak Penutup (sesuai generator.html)
+        // Preset Kotak Penutup
         const COVER_PRESETS = {
             'BAWAH': { left: 10, top: 72, width: 80, height: 22 },
             'ATAS': { left: 10, top: 6, width: 80, height: 20 },
@@ -227,8 +376,8 @@
                     let word = row[0].trim();
                     let html = row[1] ? row[1].trim() : "";
                     let isQuiz = row[3] ? row[3].trim().toUpperCase() === "YA" : false;
-                    let levelNum = row[7] ? parseInt(row[7].trim()) : null; // Kolom H (Index 7)
-                    let coverConfig = row[8] ? row[8].trim() : ""; // Kolom I (Index 8)
+                    let levelNum = row[7] ? parseInt(row[7].trim()) : null;
+                    let coverConfig = row[8] ? row[8].trim() : "";
 
                     allWords.push(word);
 
@@ -260,21 +409,29 @@
             document.getElementById('resultView').classList.add('hidden');
             
             document.getElementById(viewName + 'View').classList.remove('hidden');
+
+            const bottomTab = document.getElementById('bottomTabBar');
+            const exitBtn = document.getElementById('exitSessionBtn');
+            const spacer = document.getElementById('topLeftSpacer');
             
             if (viewName === 'map') {
-                document.getElementById('headerTitle').innerText = 'Peta Kursus';
-                document.getElementById('backText').innerText = 'Menu Utama';
+                document.getElementById('headerTitle').innerText = '🗺️ Peta Kursus';
+                bottomTab.classList.remove('hidden');
+                exitBtn.classList.add('hidden');
+                spacer.classList.remove('hidden');
+                document.body.classList.remove('in-session');
             } else {
                 document.getElementById('headerTitle').innerText = `Level ${currentLevel}`;
-                document.getElementById('backText').innerText = 'Keluar Level';
+                bottomTab.classList.add('hidden');
+                exitBtn.classList.remove('hidden');
+                spacer.classList.add('hidden');
+                document.body.classList.add('in-session');
             }
         }
 
         function handleBack() {
-            if (currentView === 'map') {
-                window.location.href = 'index.html';
-            } else {
-                if(confirm("Keluar dari level ini? Kemajuan kamu di sesi ini akan hilang.")) {
+            if (currentView !== 'map') {
+                if (confirm("Keluar dari level ini? Kemajuan kamu di sesi ini akan hilang.")) {
                     switchView('map');
                     renderMap();
                 }
@@ -287,12 +444,15 @@
             grid.innerHTML = '';
             
             let maxLevelInDb = Math.max(...Object.keys(levelsData).map(n => parseInt(n)), 1);
+            let totalStars = 0;
 
             for (let i = 1; i <= maxLevelInDb; i++) {
                 let btn = document.createElement('div');
                 let isUnlocked = i <= courseProgress.unlocked;
+                let itemsInLevel = levelsData[i] ? levelsData[i].length : 0;
                 
                 let starRecord = courseProgress.stars[i] || 0;
+                totalStars += starRecord;
                 let starDisplayHtml = "";
                 
                 if (starRecord === 3) starDisplayHtml = "<span class='star-display'>⭐⭐⭐</span>";
@@ -302,13 +462,21 @@
                 let rightIcon = isUnlocked ? (starDisplayHtml ? starDisplayHtml : '▶') : '🔒';
 
                 btn.className = `level-btn ${isUnlocked ? 'unlocked' : 'locked'}`;
-                btn.innerHTML = `<span>Level ${i}</span> ${rightIcon}`;
+                btn.innerHTML = `
+                    <div class="level-meta">
+                        <span>Level ${i}</span>
+                        <span class="level-sub">${itemsInLevel} isyarat</span>
+                    </div>
+                    ${rightIcon}
+                `;
                 
                 if (isUnlocked) {
                     btn.onclick = () => startLevel(i);
                 }
                 grid.appendChild(btn);
             }
+
+            document.getElementById('totalStarsBadge').innerText = `⭐ ${totalStars}`;
         }
 
         // 4. MEMULAI LEVEL
@@ -374,12 +542,18 @@
             document.getElementById('fcAnswerSection').classList.remove('hidden');
             
             const vData = getFirstVideoParams(fcCurrent.rawHtml, false);
-            document.getElementById('fcVideoContainer').innerHTML = vData ? 
-                `<div class="iframe-wrapper">${vData.iframeHtml}</div>
+            const container = document.getElementById('fcVideoContainer');
+            container.innerHTML = vData ? 
+                `<div class="iframe-wrapper">
+                     ${vData.iframeHtml}
+                     <div class="touch-shield" onclick="togglePlayPause(this)" title="Ketuk untuk Jeda / Putar"></div>
+                 </div>
                  <div class="video-actions">
-                     <button class="action-btn" onclick="let i=document.querySelector('#fcVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 0.5, false);">🐢 Lambat</button>
-                     <button class="action-btn" onclick="let i=document.querySelector('#fcVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 1, false);">🔄 Ulangi</button>
+                     <button class="action-btn toggle-play-btn" onclick="togglePlayPause(this)">▶ Putar</button>
+                     <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 0.5, false);">🐢 Lambat</button>
+                     <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 1, false);">🔄 Ulangi</button>
                  </div>` : '<p>Video error</p>';
+            bindVideoBlock(container, false);
         }
 
         function fcNextCard(isRemembered) {
@@ -408,37 +582,34 @@
             document.getElementById('qzProgressFill').style.width = pct + '%';
             document.getElementById('qzProgressTxt').innerText = pct + '%';
 
-            // Render Video (Otomatis Bisu + Kotak Penutup Kolom I)
             const vData = getFirstVideoParams(qzCurrent.rawHtml, true);
             const coverHtml = buildCoverOverlayHtml(qzCurrent.cover);
+            const container = document.getElementById('qzVideoContainer');
 
-            document.getElementById('qzVideoContainer').innerHTML = vData ? 
+            container.innerHTML = vData ? 
                 `<div class="iframe-wrapper">
                      ${vData.iframeHtml}
+                     <div class="touch-shield" onclick="togglePlayPause(this)" title="Ketuk untuk Jeda / Putar"></div>
                      ${coverHtml}
                  </div>
                  <div class="video-actions">
-                     <button class="action-btn" onclick="let i=document.querySelector('#qzVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 0.5, true);">🐢 Lambat</button>
-                     <button class="action-btn" onclick="let i=document.querySelector('#qzVideoContainer iframe'); replayVideo(i, ${vData.seconds}, 1, true);">🔄 Ulangi</button>
+                     <button class="action-btn toggle-play-btn" onclick="togglePlayPause(this)">▶ Putar</button>
+                     <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 0.5, true);">🐢 Lambat</button>
+                     <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 1, true);">🔄 Ulangi</button>
                  </div>` : '';
 
-            // Paksa mute via API setelah iframe termuat
-            const qzIframe = document.querySelector('#qzVideoContainer iframe');
-            if (qzIframe) {
-                qzIframe.onload = () => sendMuteCommand(qzIframe);
-            }
+            bindVideoBlock(container, true);
 
-            // Generate Pilihan
             let options = generateOptions(qzCurrent);
-            let container = document.getElementById('qzOptionsContainer');
-            container.innerHTML = '';
+            let optContainer = document.getElementById('qzOptionsContainer');
+            optContainer.innerHTML = '';
 
             options.forEach(opt => {
                 let btn = document.createElement('button');
                 btn.className = 'option-btn';
                 btn.innerHTML = `<span>${escapeHtml(opt)}</span>`;
                 btn.onclick = () => checkQzAnswer(btn, opt === qzCurrent.word);
-                container.appendChild(btn);
+                optContainer.appendChild(btn);
             });
         }
 
@@ -578,23 +749,46 @@
             return `<div class="cover-overlay" style="left:${box.left}%; top:${box.top}%; width:${box.width}%; height:${box.height}%;">🙈 Tebak Isyarat</div>`;
         }
 
+        function buildCleanYoutubeSrc(rawSrc, opts = {}) {
+            if (!rawSrc) return '';
+            try {
+                const url = new URL(rawSrc, window.location.origin);
+                url.searchParams.set('controls', '0');
+                url.searchParams.set('rel', '0');
+                url.searchParams.set('playsinline', '1');
+                url.searchParams.set('iv_load_policy', '3');
+                url.searchParams.set('enablejsapi', '1');
+                if (opts.start !== undefined && opts.start !== null) {
+                    url.searchParams.set('start', String(opts.start));
+                }
+                if (opts.autoplay) {
+                    url.searchParams.set('autoplay', '1');
+                } else {
+                    url.searchParams.delete('autoplay');
+                }
+                if (opts.mute) {
+                    url.searchParams.set('mute', '1');
+                } else {
+                    url.searchParams.delete('mute');
+                }
+                return url.toString();
+            } catch (e) {
+                return rawSrc;
+            }
+        }
+
         function getFirstVideoParams(rawHtml, shouldMute = false) {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = rawHtml;
             const iframe = tempDiv.querySelector('iframe');
             if (!iframe) return null;
 
-            let src = iframe.getAttribute('src') || '';
-            if (src && !src.includes('enablejsapi=1')) {
-                src += (src.includes('?') ? '&' : '?') + 'enablejsapi=1';
-            }
-            if (shouldMute && src && !src.includes('mute=1')) {
-                src += (src.includes('?') ? '&' : '?') + 'mute=1';
-            }
-            iframe.setAttribute('src', src);
+            let rawSrc = iframe.getAttribute('src') || '';
+            let cleanSrc = buildCleanYoutubeSrc(rawSrc, { mute: shouldMute });
+            iframe.setAttribute('src', cleanSrc);
 
             let seconds = 0;
-            let startMatch = src.match(/[?&]start=(\d+)/);
+            let startMatch = cleanSrc.match(/[?&]start=(\d+)/);
             if (startMatch) seconds = parseInt(startMatch[1]);
             
             return { iframeHtml: iframe.outerHTML, seconds };
@@ -609,16 +803,17 @@
             }), '*');
         }
 
-        function replayVideo(iframe, seconds, speed = 1, shouldMute = false) {
+        function replayVideo(block, seconds, speed = 1, shouldMute = false) {
+            if (!block) return;
+            const iframe = block.querySelector('iframe');
+            const shield = block.querySelector('.touch-shield');
+            const toggleBtn = block.querySelector('.toggle-play-btn');
             if (!iframe) return;
-            let src = iframe.src;
-            src = src.replace(/([?&])start=\d+/, '$1').replace(/([?&])autoplay=1/, '$1').replace(/([?&])mute=1/, '$1');
-            src = src.replace(/&&/g, '&').replace(/\?&/g, '?').replace(/[?&]$/, '');
-            
-            let params = [`start=${seconds}`, 'autoplay=1'];
-            if (shouldMute) params.push('mute=1');
-            
-            iframe.src = src + (src.includes('?') ? '&' : '?') + params.join('&');
+
+            iframe.src = buildCleanYoutubeSrc(iframe.src, { start: seconds, autoplay: true, mute: shouldMute });
+            iframe.dataset.playing = '1';
+            if (shield) shield.style.pointerEvents = 'auto';
+            if (toggleBtn) toggleBtn.innerText = '⏸ Jeda';
 
             setTimeout(() => {
                 if (shouldMute) sendMuteCommand(iframe);
@@ -640,7 +835,7 @@
         }
 
         function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
     </script>
 </body>
