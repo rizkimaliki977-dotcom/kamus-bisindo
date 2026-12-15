@@ -248,7 +248,7 @@
             background-color: var(--bg-color);
         }
 
-        /* Video Container & Touch Shield */
+        /* Video Container & Fullscreen Stage */
         .video-item {
             display: flex;
             flex-direction: column;
@@ -268,6 +268,29 @@
             color: var(--text-color);
         }
 
+        .fullscreen-stage {
+            position: relative;
+            width: 100%;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .fullscreen-stage:fullscreen,
+        .fullscreen-stage:-webkit-full-screen,
+        .fullscreen-stage.pseudo-fullscreen {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #000;
+        }
+
         .iframe-container {
             position: relative;
             width: 100%;
@@ -278,6 +301,15 @@
             background-color: #000;
         }
 
+        .fullscreen-stage:fullscreen .iframe-container,
+        .fullscreen-stage:-webkit-full-screen .iframe-container,
+        .fullscreen-stage.pseudo-fullscreen .iframe-container {
+            width: min(100vw, calc(100vh * 16 / 9));
+            height: min(100vh, calc(100vw * 9 / 16));
+            border: none;
+            border-radius: 0;
+        }
+
         .iframe-container iframe {
             width: 100%;
             height: 100%;
@@ -285,14 +317,28 @@
             display: block;
         }
 
-        .touch-shield {
+        .exit-fs-btn {
+            display: none;
             position: absolute;
-            inset: 0;
-            z-index: 5;
-            background: transparent;
-            pointer-events: none;
+            top: 14px;
+            right: 14px;
+            z-index: 30;
+            background: rgba(24, 24, 27, 0.85);
+            color: #fff;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-radius: 20px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fullscreen-stage:fullscreen .exit-fs-btn,
+        .fullscreen-stage:-webkit-full-screen .exit-fs-btn,
+        .fullscreen-stage.pseudo-fullscreen .exit-fs-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .action-buttons {
@@ -626,72 +672,46 @@
         // Fitur Tombol ESC
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape' || event.keyCode === 27) {
+                exitVideoFullscreen();
                 switchToHomeView();
                 document.getElementById('searchInput').blur();
             }
         });
 
-        // Listener Status Pemutar YouTube (Jeda/Putar & Touch Shield)
-        window.addEventListener('message', function(event) {
-            if (!event.origin || !event.origin.includes('youtube.com')) return;
-            try {
-                const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-                if (data && data.event === 'infoDelivery' && data.info && typeof data.info.playerState !== 'undefined') {
-                    document.querySelectorAll('.video-item iframe').forEach(ifr => {
-                        if (ifr.contentWindow === event.source) {
-                            handlePlayerStateChange(ifr, data.info.playerState);
-                        }
-                    });
-                }
-            } catch (e) {}
-        });
-
-        function handlePlayerStateChange(iframe, state) {
-            const videoItem = iframe.closest('.video-item');
+        // Kontrol Layar Penuh
+        function toggleFullscreen(videoItem) {
             if (!videoItem) return;
-            const shield = videoItem.querySelector('.touch-shield');
-            const toggleBtn = videoItem.querySelector('.toggle-play-btn');
+            const stage = videoItem.querySelector('.fullscreen-stage');
+            if (!stage) return;
 
-            if (state === 1) { // Sedang diputar
-                iframe.dataset.playing = '1';
-                if (shield) shield.style.pointerEvents = 'auto';
-                if (toggleBtn) toggleBtn.innerText = '⏸ Jeda';
-            } else if (state === 2 || state === 0) { // Dijeda atau selesai
-                iframe.dataset.playing = '0';
-                if (shield) shield.style.pointerEvents = 'auto';
-                if (toggleBtn) toggleBtn.innerText = '▶ Putar';
+            const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+            if (isNativeFs) {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                stage.classList.remove('pseudo-fullscreen');
+                return;
+            }
+            if (stage.classList.contains('pseudo-fullscreen')) {
+                stage.classList.remove('pseudo-fullscreen');
+                return;
+            }
+            if (stage.requestFullscreen) {
+                stage.requestFullscreen().catch(() => stage.classList.add('pseudo-fullscreen'));
+            } else if (stage.webkitRequestFullscreen) {
+                stage.webkitRequestFullscreen();
+            } else {
+                stage.classList.add('pseudo-fullscreen');
             }
         }
 
-        function togglePlayPause(triggerEl) {
-            const videoItem = triggerEl.closest('.video-item');
-            if (!videoItem) return;
-            const iframe = videoItem.querySelector('iframe');
-            const shield = videoItem.querySelector('.touch-shield');
-            const toggleBtn = videoItem.querySelector('.toggle-play-btn');
-            if (!iframe || !iframe.contentWindow) return;
-
-            const isPlaying = iframe.dataset.playing === '1';
-            const command = isPlaying ? 'pauseVideo' : 'playVideo';
-
-            iframe.contentWindow.postMessage(JSON.stringify({
-                event: 'command',
-                func: command,
-                args: []
-            }), '*');
-
-            iframe.dataset.playing = isPlaying ? '0' : '1';
-            if (shield) shield.style.pointerEvents = 'auto';
-            if (toggleBtn) toggleBtn.innerText = isPlaying ? '▶ Putar' : '⏸ Jeda';
-        }
-
-        function bindIframesInContainer(container) {
-            container.querySelectorAll('iframe').forEach(ifr => {
-                ifr.onload = () => {
-                    if (ifr.contentWindow) {
-                        ifr.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
-                    }
-                };
+        function exitVideoFullscreen() {
+            const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+            if (isNativeFs) {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+            document.querySelectorAll('.fullscreen-stage.pseudo-fullscreen').forEach(el => {
+                el.classList.remove('pseudo-fullscreen');
             });
         }
 
@@ -842,14 +862,14 @@
             }
         }
 
-        function buildCleanYoutubeSrc(rawSrc, opts = {}) {
+        function buildStandardYoutubeSrc(rawSrc, opts = {}) {
             if (!rawSrc) return '';
             try {
                 const url = new URL(rawSrc, window.location.origin);
-                url.searchParams.set('controls', '0');
+                url.searchParams.delete('controls');
                 url.searchParams.set('rel', '0');
                 url.searchParams.set('playsinline', '1');
-                url.searchParams.set('iv_load_policy', '3');
+                url.searchParams.set('fs', '1');
                 url.searchParams.set('enablejsapi', '1');
                 if (opts.start !== undefined && opts.start !== null) {
                     url.searchParams.set('start', String(opts.start));
@@ -919,23 +939,26 @@
             let html = '';
             for (let i = 0; i < iframes.length; i++) {
                 let rawSrc = iframes[i].getAttribute('src') || '';
-                let cleanSrc = buildCleanYoutubeSrc(rawSrc);
-                iframes[i].setAttribute('src', cleanSrc);
+                let stdSrc = buildStandardYoutubeSrc(rawSrc);
+                iframes[i].setAttribute('src', stdSrc);
+                iframes[i].setAttribute('allowfullscreen', '');
 
                 let label = iframes.length > 1 ? `ISYARAT ${i + 1}` : 'ISYARAT';
-                let parsed = parseYoutubeData(cleanSrc);
+                let parsed = parseYoutubeData(stdSrc);
                 let timeFormatted = formatSeconds(parsed.seconds);
 
                 html += `
                     <div class="video-item">
                         <div class="video-label">${label}</div>
-                        <div class="iframe-container">
-                            ${iframes[i].outerHTML}
-                            <div class="touch-shield" onclick="togglePlayPause(this)" title="Ketuk untuk Jeda / Putar"></div>
+                        <div class="fullscreen-stage">
+                            <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
+                            <div class="iframe-container">
+                                ${iframes[i].outerHTML}
+                            </div>
                         </div>
                         <div class="action-buttons">
-                            <button class="action-btn toggle-play-btn" onclick="togglePlayPause(this)">
-                                ▶ Putar
+                            <button class="action-btn" onclick="let videoItem = this.closest('.video-item'); toggleFullscreen(videoItem);" title="Tonton Layar Penuh">
+                                ⛶ Layar Penuh
                             </button>
                             <button class="action-btn" onclick="let videoItem = this.closest('.video-item'); replayVideo(videoItem, ${parsed.seconds}, 0.5);" title="Putar Lambat 0.5x">
                                 🐢 Lambat
@@ -954,20 +977,14 @@
                 `;
             }
             bodyContainer.innerHTML = html;
-            bindIframesInContainer(bodyContainer);
         }
 
         function replayVideo(videoItem, seconds, speed = 1) {
             if (!videoItem) return;
             const iframeElement = videoItem.querySelector('iframe');
-            const shield = videoItem.querySelector('.touch-shield');
-            const toggleBtn = videoItem.querySelector('.toggle-play-btn');
             if (!iframeElement) return;
 
-            iframeElement.src = buildCleanYoutubeSrc(iframeElement.src, { start: seconds, autoplay: true });
-            iframeElement.dataset.playing = '1';
-            if (shield) shield.style.pointerEvents = 'auto';
-            if (toggleBtn) toggleBtn.innerText = '⏸ Jeda';
+            iframeElement.src = buildStandardYoutubeSrc(iframeElement.src, { start: seconds, autoplay: true });
 
             if (speed !== 1) {
                 setTimeout(() => {
