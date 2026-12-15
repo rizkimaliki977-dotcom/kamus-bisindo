@@ -86,18 +86,60 @@
             100% { transform: translateX(0); }
         }
 
-        /* Video Container, Touch Shield & Kotak Penutup */
+        /* Video Container, Fullscreen Stage & Kotak Penutup */
         .video-block { width: 100%; }
-        .iframe-wrapper { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #000; }
-        .iframe-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
-        .touch-shield {
-            position: absolute;
+        .fullscreen-stage {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .fullscreen-stage:fullscreen,
+        .fullscreen-stage:-webkit-full-screen,
+        .fullscreen-stage.pseudo-fullscreen {
+            position: fixed;
             inset: 0;
-            z-index: 5;
-            background: transparent;
-            pointer-events: none;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+        .iframe-wrapper { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #000; }
+        .fullscreen-stage:fullscreen .iframe-wrapper,
+        .fullscreen-stage:-webkit-full-screen .iframe-wrapper,
+        .fullscreen-stage.pseudo-fullscreen .iframe-wrapper {
+            width: min(100vw, calc(100vh * 16 / 9));
+            height: min(100vh, calc(100vw * 9 / 16));
+            border: none;
+            border-radius: 0;
+        }
+        .iframe-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
+        .exit-fs-btn {
+            display: none;
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 30;
+            background: rgba(24, 24, 27, 0.85);
+            color: #fff;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-radius: 20px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
+        }
+        .fullscreen-stage:fullscreen .exit-fs-btn,
+        .fullscreen-stage:-webkit-full-screen .exit-fs-btn,
+        .fullscreen-stage.pseudo-fullscreen .exit-fs-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
         .cover-overlay {
             position: absolute;
@@ -267,69 +309,47 @@
         }
         initTheme();
 
-        // Listener Status Pemutar YouTube (Jeda/Putar & Touch Shield)
-        window.addEventListener('message', function(event) {
-            if (!event.origin || !event.origin.includes('youtube.com')) return;
-            try {
-                const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-                if (data && data.event === 'infoDelivery' && data.info && typeof data.info.playerState !== 'undefined') {
-                    document.querySelectorAll('.video-block iframe').forEach(ifr => {
-                        if (ifr.contentWindow === event.source) {
-                            handlePlayerStateChange(ifr, data.info.playerState);
-                        }
-                    });
-                }
-            } catch (e) {}
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' || event.keyCode === 27) {
+                exitVideoFullscreen();
+            }
         });
 
-        function handlePlayerStateChange(iframe, state) {
-            const block = iframe.closest('.video-block');
+        // Kontrol Layar Penuh (Mengunci rasio 16:9 agar penutup teks tidak bergeser)
+        function toggleFullscreen(block) {
             if (!block) return;
-            const shield = block.querySelector('.touch-shield');
-            const toggleBtn = block.querySelector('.toggle-play-btn');
+            const stage = block.querySelector('.fullscreen-stage');
+            if (!stage) return;
 
-            if (state === 1) {
-                iframe.dataset.playing = '1';
-                if (shield) shield.style.pointerEvents = 'auto';
-                if (toggleBtn) toggleBtn.innerText = '⏸ Jeda';
-            } else if (state === 2 || state === 0) {
-                iframe.dataset.playing = '0';
-                if (shield) shield.style.pointerEvents = 'auto';
-                if (toggleBtn) toggleBtn.innerText = '▶ Putar';
+            const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+            if (isNativeFs) {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                stage.classList.remove('pseudo-fullscreen');
+                return;
+            }
+            if (stage.classList.contains('pseudo-fullscreen')) {
+                stage.classList.remove('pseudo-fullscreen');
+                return;
+            }
+            if (stage.requestFullscreen) {
+                stage.requestFullscreen().catch(() => stage.classList.add('pseudo-fullscreen'));
+            } else if (stage.webkitRequestFullscreen) {
+                stage.webkitRequestFullscreen();
+            } else {
+                stage.classList.add('pseudo-fullscreen');
             }
         }
 
-        function togglePlayPause(triggerEl) {
-            const block = triggerEl.closest('.video-block');
-            if (!block) return;
-            const iframe = block.querySelector('iframe');
-            const shield = block.querySelector('.touch-shield');
-            const toggleBtn = block.querySelector('.toggle-play-btn');
-            if (!iframe || !iframe.contentWindow) return;
-
-            const isPlaying = iframe.dataset.playing === '1';
-            const command = isPlaying ? 'pauseVideo' : 'playVideo';
-
-            iframe.contentWindow.postMessage(JSON.stringify({
-                event: 'command',
-                func: command,
-                args: []
-            }), '*');
-
-            iframe.dataset.playing = isPlaying ? '0' : '1';
-            if (shield) shield.style.pointerEvents = 'auto';
-            if (toggleBtn) toggleBtn.innerText = isPlaying ? '▶ Putar' : '⏸ Jeda';
-        }
-
-        function bindVideoBlock(container, shouldMute = false) {
-            const ifr = container.querySelector('iframe');
-            if (!ifr) return;
-            ifr.onload = () => {
-                if (ifr.contentWindow) {
-                    ifr.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
-                    if (shouldMute) sendMuteCommand(ifr);
-                }
-            };
+        function exitVideoFullscreen() {
+            const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+            if (isNativeFs) {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+            document.querySelectorAll('.fullscreen-stage.pseudo-fullscreen').forEach(el => {
+                el.classList.remove('pseudo-fullscreen');
+            });
         }
 
         // Data Global
@@ -402,6 +422,7 @@
 
         // 2. NAVIGASI
         function switchView(viewName) {
+            exitVideoFullscreen();
             currentView = viewName;
             document.getElementById('mapView').classList.add('hidden');
             document.getElementById('flashcardView').classList.add('hidden');
@@ -511,6 +532,7 @@
 
         // 5. ALUR FLASHCARD
         function loadNextFc() {
+            exitVideoFullscreen();
             if (fcDeck.length === 0) {
                 if (qzDeck.length > 0) {
                     switchView('quiz');
@@ -544,16 +566,15 @@
             const vData = getFirstVideoParams(fcCurrent.rawHtml, false);
             const container = document.getElementById('fcVideoContainer');
             container.innerHTML = vData ? 
-                `<div class="iframe-wrapper">
-                     ${vData.iframeHtml}
-                     <div class="touch-shield" onclick="togglePlayPause(this)" title="Ketuk untuk Jeda / Putar"></div>
+                `<div class="fullscreen-stage">
+                     <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
+                     <div class="iframe-wrapper">${vData.iframeHtml}</div>
                  </div>
                  <div class="video-actions">
-                     <button class="action-btn toggle-play-btn" onclick="togglePlayPause(this)">▶ Putar</button>
+                     <button class="action-btn" onclick="let b=this.closest('.video-block'); toggleFullscreen(b);">⛶ Layar Penuh</button>
                      <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 0.5, false);">🐢 Lambat</button>
                      <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 1, false);">🔄 Ulangi</button>
                  </div>` : '<p>Video error</p>';
-            bindVideoBlock(container, false);
         }
 
         function fcNextCard(isRemembered) {
@@ -569,6 +590,7 @@
 
         // 6. ALUR KUIS
         function loadNextQz() {
+            exitVideoFullscreen();
             if (qzDeck.length === 0) {
                 showResult();
                 return;
@@ -587,18 +609,23 @@
             const container = document.getElementById('qzVideoContainer');
 
             container.innerHTML = vData ? 
-                `<div class="iframe-wrapper">
-                     ${vData.iframeHtml}
-                     <div class="touch-shield" onclick="togglePlayPause(this)" title="Ketuk untuk Jeda / Putar"></div>
-                     ${coverHtml}
+                `<div class="fullscreen-stage">
+                     <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
+                     <div class="iframe-wrapper">
+                         ${vData.iframeHtml}
+                         ${coverHtml}
+                     </div>
                  </div>
                  <div class="video-actions">
-                     <button class="action-btn toggle-play-btn" onclick="togglePlayPause(this)">▶ Putar</button>
+                     <button class="action-btn" onclick="let b=this.closest('.video-block'); toggleFullscreen(b);">⛶ Layar Penuh</button>
                      <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 0.5, true);">🐢 Lambat</button>
                      <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 1, true);">🔄 Ulangi</button>
                  </div>` : '';
 
-            bindVideoBlock(container, true);
+            const qzIframe = container.querySelector('iframe');
+            if (qzIframe) {
+                qzIframe.onload = () => sendMuteCommand(qzIframe);
+            }
 
             let options = generateOptions(qzCurrent);
             let optContainer = document.getElementById('qzOptionsContainer');
@@ -749,14 +776,13 @@
             return `<div class="cover-overlay" style="left:${box.left}%; top:${box.top}%; width:${box.width}%; height:${box.height}%;">🙈 Tebak Isyarat</div>`;
         }
 
-        function buildCleanYoutubeSrc(rawSrc, opts = {}) {
+        function buildStandardYoutubeSrc(rawSrc, opts = {}) {
             if (!rawSrc) return '';
             try {
                 const url = new URL(rawSrc, window.location.origin);
-                url.searchParams.set('controls', '0');
+                url.searchParams.delete('controls');
                 url.searchParams.set('rel', '0');
                 url.searchParams.set('playsinline', '1');
-                url.searchParams.set('iv_load_policy', '3');
                 url.searchParams.set('enablejsapi', '1');
                 if (opts.start !== undefined && opts.start !== null) {
                     url.searchParams.set('start', String(opts.start));
@@ -766,10 +792,12 @@
                 } else {
                     url.searchParams.delete('autoplay');
                 }
-                if (opts.mute) {
+                if (opts.isQuiz) {
                     url.searchParams.set('mute', '1');
+                    url.searchParams.set('fs', '0');
                 } else {
                     url.searchParams.delete('mute');
+                    url.searchParams.set('fs', '1');
                 }
                 return url.toString();
             } catch (e) {
@@ -777,18 +805,19 @@
             }
         }
 
-        function getFirstVideoParams(rawHtml, shouldMute = false) {
+        function getFirstVideoParams(rawHtml, isQuiz = false) {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = rawHtml;
             const iframe = tempDiv.querySelector('iframe');
             if (!iframe) return null;
 
             let rawSrc = iframe.getAttribute('src') || '';
-            let cleanSrc = buildCleanYoutubeSrc(rawSrc, { mute: shouldMute });
-            iframe.setAttribute('src', cleanSrc);
+            let stdSrc = buildStandardYoutubeSrc(rawSrc, { isQuiz });
+            iframe.setAttribute('src', stdSrc);
+            if (!isQuiz) iframe.setAttribute('allowfullscreen', '');
 
             let seconds = 0;
-            let startMatch = cleanSrc.match(/[?&]start=(\d+)/);
+            let startMatch = stdSrc.match(/[?&]start=(\d+)/);
             if (startMatch) seconds = parseInt(startMatch[1]);
             
             return { iframeHtml: iframe.outerHTML, seconds };
@@ -803,20 +832,15 @@
             }), '*');
         }
 
-        function replayVideo(block, seconds, speed = 1, shouldMute = false) {
+        function replayVideo(block, seconds, speed = 1, isQuiz = false) {
             if (!block) return;
             const iframe = block.querySelector('iframe');
-            const shield = block.querySelector('.touch-shield');
-            const toggleBtn = block.querySelector('.toggle-play-btn');
             if (!iframe) return;
 
-            iframe.src = buildCleanYoutubeSrc(iframe.src, { start: seconds, autoplay: true, mute: shouldMute });
-            iframe.dataset.playing = '1';
-            if (shield) shield.style.pointerEvents = 'auto';
-            if (toggleBtn) toggleBtn.innerText = '⏸ Jeda';
+            iframe.src = buildStandardYoutubeSrc(iframe.src, { start: seconds, autoplay: true, isQuiz });
 
             setTimeout(() => {
-                if (shouldMute) sendMuteCommand(iframe);
+                if (isQuiz) sendMuteCommand(iframe);
                 if (speed !== 1 && iframe.contentWindow) {
                     iframe.contentWindow.postMessage(JSON.stringify({
                         event: 'command',
