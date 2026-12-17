@@ -14,14 +14,15 @@
             --bg-color: #f8f9fa; --text-color: #1a1a1a; --header-bg: #ffffff;
             --border-color: #e0e0e0; --card-bg: #ffffff; --btn-bg: #ffffff;
             --btn-hover: #f1f3f5; --shadow: rgba(0,0,0,0.05); --subtext-color: #6c757d;
-            --accent-green: #2ecc71; --accent-red: #e74c3c; --accent-blue: #3498db; --star-color: #f1c40f;
+            --accent-green: #2ecc71; --accent-red: #e74c3c; --accent-blue: #3498db;
+            --accent-blue-soft: rgba(52, 152, 219, 0.14); --star-color: #f1c40f;
         }
 
         [data-theme="dark"] {
             --bg-color: #121212; --text-color: #f0f0f0; --header-bg: #1e1e1e;
             --border-color: #333333; --card-bg: #1e1e1e; --btn-bg: #2d2d2d;
             --btn-hover: #3a3a3a; --shadow: rgba(0,0,0,0.3); --subtext-color: #aaaaaa;
-            --accent-blue: #5dade2;
+            --accent-blue: #5dade2; --accent-blue-soft: rgba(93, 173, 226, 0.18);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -60,7 +61,7 @@
         .play-card { background-color: var(--card-bg); border: 1.5px solid var(--border-color); border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 4px 16px var(--shadow); display: flex; flex-direction: column; gap: 16px; min-height: 400px; justify-content: flex-start; }
         
         /* Progress Bar */
-        .progress-wrapper { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        .progress-wrapper { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
         .progress-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--subtext-color); text-transform: uppercase; }
         .progress-bg { width: 100%; height: 10px; background-color: var(--border-color); border-radius: 10px; overflow: hidden; }
         .progress-fill { height: 100%; background-color: var(--accent-blue); transition: width 0.3s; }
@@ -87,7 +88,8 @@
         }
 
         /* Video Container, Fullscreen Stage & Kotak Penutup */
-        .video-block { width: 100%; }
+        .video-block { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .creator-row { text-align: left; font-size: 12px; font-weight: 600; color: var(--subtext-color); display: none; padding-left: 2px; }
         .fullscreen-stage {
             position: relative;
             width: 100%;
@@ -102,6 +104,7 @@
             inset: 0;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             z-index: 9999;
             border-radius: 0;
             display: flex;
@@ -115,10 +118,13 @@
         .fullscreen-stage.pseudo-fullscreen .iframe-wrapper {
             width: min(100vw, calc(100vh * 16 / 9));
             height: min(100vh, calc(100vw * 9 / 16));
+            width: min(100vw, calc(100dvh * 16 / 9));
+            height: min(100dvh, calc(100vw * 9 / 16));
             border: none;
             border-radius: 0;
         }
-        .iframe-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
+        .iframe-wrapper iframe,
+        .iframe-wrapper > div { width: 100%; height: 100%; border: none; display: block; }
         .exit-fs-btn {
             display: none;
             position: absolute;
@@ -158,10 +164,41 @@
             z-index: 10;
             pointer-events: none;
             user-select: none;
+            opacity: 1;
+            transition: opacity 0.45s ease, transform 0.45s ease;
         }
-        .video-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-        .action-btn { background: var(--btn-bg); border: 1.5px solid var(--border-color); border-radius: 20px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text-color); }
+        .cover-overlay.revealed {
+            opacity: 0;
+            transform: scale(0.97);
+        }
+
+        /* Kontrol Video Ramah Jempol */
+        .video-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+        .action-btn {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            background: var(--btn-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 4px;
+            min-height: 48px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .action-btn .btn-ico { font-size: 15px; line-height: 1.1; }
         .action-btn:hover { background: var(--btn-hover); }
+        .action-btn.active { border-color: var(--accent-blue); background-color: var(--accent-blue-soft); color: var(--accent-blue); }
+
+        @media (min-width: 500px) {
+            .action-btn { flex-direction: row; gap: 6px; font-size: 12px; min-height: 40px; }
+        }
 
         /* Result Screen */
         .stars-container { font-size: 50px; letter-spacing: 5px; margin: 10px 0; color: var(--border-color); text-shadow: 0 4px 10px rgba(0,0,0,0.1); }
@@ -208,7 +245,7 @@
         }
         .tab-item .tab-icon { font-size: 20px; line-height: 1.1; }
         .tab-item:hover { background-color: var(--btn-hover); color: var(--text-color); }
-        .tab-item.active { color: var(--accent-blue); background-color: rgba(52, 152, 219, 0.12); }
+        .tab-item.active { color: var(--accent-blue); background-color: var(--accent-blue-soft); }
 
         .hidden { display: none !important; }
     </style>
@@ -245,7 +282,7 @@
             
             <div id="fcAnswerSection" class="hidden">
                 <div id="fcVideoContainer" class="video-block"></div>
-                <h3 style="font-size: 15px; margin: 20px 0 10px 0;">Apakah kamu ingat gerakannya?</h3>
+                <h3 style="font-size: 15px; margin: 18px 0 10px 0;">Apakah kamu ingat gerakannya?</h3>
                 <div class="eval-buttons">
                     <button class="eval-btn" style="color: var(--accent-red); border-color: var(--accent-red);" onclick="fcNextCard(false)">👎 Lupa</button>
                     <button class="eval-btn" style="color: var(--accent-green); border-color: var(--accent-green);" onclick="fcNextCard(true)">👍 Ingat</button>
@@ -261,7 +298,7 @@
             </div>
             
             <div id="qzVideoContainer" class="video-block"></div>
-            <div class="options-grid" id="qzOptionsContainer" style="margin-top: 16px;"></div>
+            <div class="options-grid" id="qzOptionsContainer" style="margin-top: 8px;"></div>
         </div>
 
         <!-- VIEW 4: HASIL (SKOR) -->
@@ -315,7 +352,27 @@
             }
         });
 
-        // Kontrol Layar Penuh (Mengunci rasio 16:9 agar penutup teks tidak bergeser)
+        // === LAYAR PENUH & AUTO-ROTASI LANDSCAPE ===
+        function lockLandscape() {
+            if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                screen.orientation.lock('landscape').catch(() => {});
+            }
+        }
+
+        function unlockOrientation() {
+            if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+                try { screen.orientation.unlock(); } catch (e) {}
+            }
+        }
+
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                unlockOrientation();
+            }
+        }
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
         function toggleFullscreen(block) {
             if (!block) return;
             const stage = block.querySelector('.fullscreen-stage');
@@ -323,39 +380,289 @@
 
             const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
             if (isNativeFs) {
-                if (document.exitFullscreen) document.exitFullscreen();
-                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-                stage.classList.remove('pseudo-fullscreen');
+                exitVideoFullscreen();
                 return;
             }
             if (stage.classList.contains('pseudo-fullscreen')) {
                 stage.classList.remove('pseudo-fullscreen');
+                unlockOrientation();
                 return;
             }
             if (stage.requestFullscreen) {
-                stage.requestFullscreen().catch(() => stage.classList.add('pseudo-fullscreen'));
+                stage.requestFullscreen()
+                    .then(() => lockLandscape())
+                    .catch(() => {
+                        stage.classList.add('pseudo-fullscreen');
+                        lockLandscape();
+                    });
             } else if (stage.webkitRequestFullscreen) {
                 stage.webkitRequestFullscreen();
+                lockLandscape();
             } else {
                 stage.classList.add('pseudo-fullscreen');
+                lockLandscape();
             }
         }
 
         function exitVideoFullscreen() {
             const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
             if (isNativeFs) {
-                if (document.exitFullscreen) document.exitFullscreen();
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
                 else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
             }
             document.querySelectorAll('.fullscreen-stage.pseudo-fullscreen').forEach(el => {
                 el.classList.remove('pseudo-fullscreen');
             });
+            unlockOrientation();
         }
 
-        // Data Global
+        // === YOUTUBE IFRAME PLAYER API ===
+        let ytApiCallbacks = [];
+        let ytApiRequested = false;
+        let playerSeq = 0;
+        let activePlayers = {};
+
+        window.onYouTubeIframeAPIReady = function() {
+            const cbs = ytApiCallbacks.slice();
+            ytApiCallbacks = [];
+            cbs.forEach(cb => cb());
+        };
+
+        function ensureYouTubeAPI(callback) {
+            if (window.YT && window.YT.Player) {
+                callback();
+                return;
+            }
+            ytApiCallbacks.push(callback);
+            if (!ytApiRequested) {
+                ytApiRequested = true;
+                const tag = document.createElement('script');
+                tag.src = 'https://www.youtube.com/iframe_api';
+                const firstScript = document.getElementsByTagName('script')[0];
+                firstScript.parentNode.insertBefore(tag, firstScript);
+            }
+        }
+
+        function stopEndWatcher(pKey) {
+            const meta = activePlayers[pKey];
+            if (meta && meta.watchTimer) {
+                clearInterval(meta.watchTimer);
+                meta.watchTimer = null;
+            }
+        }
+
+        function startEndWatcher(pKey) {
+            stopEndWatcher(pKey);
+            const meta = activePlayers[pKey];
+            if (!meta || meta.end === null) return;
+
+            meta.watchTimer = setInterval(() => {
+                const p = meta.player;
+                if (!p || typeof p.getCurrentTime !== 'function' || typeof p.getPlayerState !== 'function') return;
+                if (!window.YT || p.getPlayerState() !== YT.PlayerState.PLAYING) return;
+                if (Date.now() - meta.lastSeekAt < 500) return;
+
+                const t = p.getCurrentTime();
+                if (t >= meta.end) {
+                    if (meta.isLoop) {
+                        meta.lastSeekAt = Date.now();
+                        p.seekTo(meta.start, true);
+                        p.playVideo();
+                    } else if (meta.isQuiz || (!meta.endTriggeredOnce && t < meta.end + 1.5)) {
+                        meta.endTriggeredOnce = true;
+                        p.pauseVideo();
+                    }
+                }
+            }, 200);
+        }
+
+        function destroyAllPlayers() {
+            Object.keys(activePlayers).forEach(pKey => {
+                stopEndWatcher(pKey);
+                const p = activePlayers[pKey] && activePlayers[pKey].player;
+                if (p && typeof p.destroy === 'function') {
+                    try { p.destroy(); } catch (e) {}
+                }
+            });
+            activePlayers = {};
+        }
+
+        function updateCreatorLabel(pKey) {
+            const meta = activePlayers[pKey];
+            if (!meta || !meta.player || typeof meta.player.getVideoData !== 'function') return;
+            const el = document.getElementById('creator-' + pKey);
+            if (!el) return;
+            try {
+                const vData = meta.player.getVideoData();
+                if (vData && vData.author) {
+                    el.innerText = '🎥 ' + vData.author;
+                    el.style.display = 'block';
+                }
+            } catch (e) {}
+        }
+
+        function mountYoutubePlayer(pKey, parsed, isQuiz) {
+            activePlayers[pKey] = {
+                player: null,
+                ready: false,
+                start: parsed.start,
+                end: parsed.end,
+                isQuiz: isQuiz,
+                isSlow: false,
+                isLoop: false,
+                pendingPlay: false,
+                lastSeekAt: 0,
+                endTriggeredOnce: false,
+                watchTimer: null
+            };
+
+            ensureYouTubeAPI(() => {
+                const mountEl = document.getElementById('yt-mount-' + pKey);
+                if (!mountEl || !activePlayers[pKey]) return;
+
+                const playerVars = {
+                    rel: 0,
+                    playsinline: 1,
+                    fs: isQuiz ? 0 : 1,
+                    enablejsapi: 1
+                };
+                if (isQuiz) playerVars.mute = 1;
+                if (parsed.start > 0) playerVars.start = parsed.start;
+                if (parsed.end !== null) playerVars.end = parsed.end;
+                if (window.location.protocol.startsWith('http')) {
+                    playerVars.origin = window.location.origin;
+                }
+
+                activePlayers[pKey].player = new YT.Player('yt-mount-' + pKey, {
+                    host: parsed.host,
+                    videoId: parsed.videoId,
+                    playerVars: playerVars,
+                    events: {
+                        onReady: (e) => {
+                            const meta = activePlayers[pKey];
+                            if (!meta) return;
+                            meta.ready = true;
+                            if (meta.isQuiz) e.target.mute();
+                            updateCreatorLabel(pKey);
+                            if (meta.isSlow) e.target.setPlaybackRate(0.5);
+                            if (meta.pendingPlay) {
+                                meta.pendingPlay = false;
+                                meta.lastSeekAt = Date.now();
+                                meta.endTriggeredOnce = false;
+                                e.target.seekTo(meta.start, true);
+                                e.target.playVideo();
+                            }
+                        },
+                        onStateChange: (e) => {
+                            const meta = activePlayers[pKey];
+                            if (!meta || !window.YT) return;
+                            if (e.data === YT.PlayerState.CUED) {
+                                updateCreatorLabel(pKey);
+                            } else if (e.data === YT.PlayerState.BUFFERING && meta.isQuiz) {
+                                try { e.target.mute(); } catch (err) {}
+                            } else if (e.data === YT.PlayerState.PLAYING) {
+                                if (meta.isQuiz) {
+                                    try { e.target.mute(); } catch (err) {}
+                                }
+                                updateCreatorLabel(pKey);
+                                const targetRate = meta.isSlow ? 0.5 : 1;
+                                try {
+                                    if (e.target.getPlaybackRate() !== targetRate) {
+                                        e.target.setPlaybackRate(targetRate);
+                                    }
+                                } catch (err) {}
+                                if (meta.end !== null) startEndWatcher(pKey);
+                            } else if (e.data === YT.PlayerState.PAUSED) {
+                                stopEndWatcher(pKey);
+                            } else if (e.data === YT.PlayerState.ENDED) {
+                                stopEndWatcher(pKey);
+                                if (meta.isLoop) {
+                                    meta.lastSeekAt = Date.now();
+                                    meta.endTriggeredOnce = false;
+                                    e.target.seekTo(meta.start, true);
+                                    e.target.playVideo();
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        function replayVideo(pKey) {
+            const meta = activePlayers[pKey];
+            if (!meta) return;
+            meta.endTriggeredOnce = false;
+            meta.lastSeekAt = Date.now();
+
+            if (!meta.ready || !meta.player) {
+                meta.pendingPlay = true;
+                return;
+            }
+            if (meta.isQuiz) meta.player.mute();
+            meta.player.seekTo(meta.start, true);
+            meta.player.setPlaybackRate(meta.isSlow ? 0.5 : 1);
+            meta.player.playVideo();
+        }
+
+        function toggleSlow(pKey) {
+            const meta = activePlayers[pKey];
+            if (!meta) return;
+            meta.isSlow = !meta.isSlow;
+
+            const btn = document.getElementById('slow-' + pKey);
+            if (btn) btn.classList.toggle('active', meta.isSlow);
+
+            if (!meta.ready || !meta.player) {
+                if (meta.isSlow) meta.pendingPlay = true;
+                return;
+            }
+            if (meta.isQuiz) meta.player.mute();
+            meta.player.setPlaybackRate(meta.isSlow ? 0.5 : 1);
+            if (meta.isSlow) {
+                const state = window.YT ? meta.player.getPlayerState() : -1;
+                if (state !== YT.PlayerState.PLAYING) {
+                    meta.endTriggeredOnce = false;
+                    meta.lastSeekAt = Date.now();
+                    meta.player.seekTo(meta.start, true);
+                    meta.player.playVideo();
+                }
+            }
+        }
+
+        function toggleLoop(pKey) {
+            const meta = activePlayers[pKey];
+            if (!meta) return;
+            meta.isLoop = !meta.isLoop;
+
+            const btn = document.getElementById('loop-' + pKey);
+            if (btn) btn.classList.toggle('active', meta.isLoop);
+
+            if (!meta.ready || !meta.player) {
+                if (meta.isLoop) meta.pendingPlay = true;
+                return;
+            }
+            if (meta.isQuiz) meta.player.mute();
+            if (meta.isLoop) {
+                meta.endTriggeredOnce = false;
+                if (meta.end !== null) startEndWatcher(pKey);
+                const state = window.YT ? meta.player.getPlayerState() : -1;
+                if (state !== YT.PlayerState.PLAYING) {
+                    meta.lastSeekAt = Date.now();
+                    meta.player.seekTo(meta.start, true);
+                    meta.player.playVideo();
+                }
+            }
+        }
+
+        // === DATA & CACHE CSV ===
         const STORAGE_KEY = 'bisindo_course_data_v2';
+        const CSV_CACHE_KEY = 'bisindo_csv_cache_v1';
+        const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSx8Kb-ezyZdVw46ruREAydDcWtquytEFrWomKc9zdMgOG0dGbElZz8NmVDMGpvgSJmY9fSDV18LVty/pub?output=csv';
+
         let allWords = [];
         let levelsData = {}; 
+        let cachedRawRows = null;
         
         let courseProgress = { unlocked: 1, stars: {} };
         try {
@@ -383,46 +690,82 @@
             'ATAS-KANAN': { left: 54, top: 6, width: 42, height: 20 }
         };
 
-        const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSx8Kb-ezyZdVw46ruREAydDcWtquytEFrWomKc9zdMgOG0dGbElZz8NmVDMGpvgSJmY9fSDV18LVty/pub?output=csv';
+        function readCsvCache() {
+            try {
+                const raw = localStorage.getItem(CSV_CACHE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) return parsed.rows;
+            } catch (e) {}
+            return null;
+        }
 
-        // 1. MEMUAT DATA
+        function writeCsvCache(rows) {
+            try {
+                localStorage.setItem(CSV_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows }));
+            } catch (e) {}
+        }
+
+        function applySheetData(rows) {
+            allWords = [];
+            levelsData = {};
+
+            rows.forEach(row => {
+                if (!row || !row[0] || row[0].trim() === "") return;
+                let word = row[0].trim();
+                let html = row[1] ? row[1].trim() : "";
+                let isQuiz = row[3] ? row[3].trim().toUpperCase() === "YA" : false;
+                let levelNum = row[7] ? parseInt(row[7].trim(), 10) : null;
+                let coverConfig = row[8] ? row[8].trim() : "";
+
+                allWords.push(word);
+
+                if (levelNum && html.includes('<iframe')) {
+                    if (!levelsData[levelNum]) levelsData[levelNum] = [];
+                    levelsData[levelNum].push({
+                        word: word,
+                        rawHtml: html,
+                        isQuiz: isQuiz,
+                        wrong1: row[4] ? row[4].trim() : null,
+                        wrong2: row[5] ? row[5].trim() : null,
+                        wrong3: row[6] ? row[6].trim() : null,
+                        cover: coverConfig
+                    });
+                }
+            });
+
+            document.getElementById('loadingMsg').style.display = 'none';
+            if (currentView === 'map') {
+                renderMap();
+            }
+        }
+
+        cachedRawRows = readCsvCache();
+        if (cachedRawRows) applySheetData(cachedRawRows);
+
         Papa.parse(sheetCsvUrl, {
             download: true,
             header: false,
             skipEmptyLines: true,
             complete: function(results) {
-                results.data.forEach(row => {
-                    if (!row || !row[0] || row[0].trim() === "") return;
-                    let word = row[0].trim();
-                    let html = row[1] ? row[1].trim() : "";
-                    let isQuiz = row[3] ? row[3].trim().toUpperCase() === "YA" : false;
-                    let levelNum = row[7] ? parseInt(row[7].trim()) : null;
-                    let coverConfig = row[8] ? row[8].trim() : "";
-
-                    allWords.push(word);
-
-                    if (levelNum && html.includes('<iframe')) {
-                        if (!levelsData[levelNum]) levelsData[levelNum] = [];
-                        levelsData[levelNum].push({
-                            word: word,
-                            rawHtml: html,
-                            isQuiz: isQuiz,
-                            wrong1: row[4] ? row[4].trim() : null,
-                            wrong2: row[5] ? row[5].trim() : null,
-                            wrong3: row[6] ? row[6].trim() : null,
-                            cover: coverConfig
-                        });
-                    }
-                });
-
-                document.getElementById('loadingMsg').style.display = 'none';
-                renderMap();
+                if (!results || !Array.isArray(results.data) || results.data.length === 0) return;
+                const changed = !cachedRawRows || cachedRawRows.length !== results.data.length ||
+                    JSON.stringify(cachedRawRows) !== JSON.stringify(results.data);
+                writeCsvCache(results.data);
+                cachedRawRows = results.data;
+                if (changed) applySheetData(results.data);
+            },
+            error: function() {
+                if (!cachedRawRows) {
+                    document.getElementById('loadingMsg').innerText = 'Gagal mengunduh data level.';
+                }
             }
         });
 
         // 2. NAVIGASI
         function switchView(viewName) {
             exitVideoFullscreen();
+            destroyAllPlayers();
             currentView = viewName;
             document.getElementById('mapView').classList.add('hidden');
             document.getElementById('flashcardView').classList.add('hidden');
@@ -464,7 +807,7 @@
             const grid = document.getElementById('levelGrid');
             grid.innerHTML = '';
             
-            let maxLevelInDb = Math.max(...Object.keys(levelsData).map(n => parseInt(n)), 1);
+            let maxLevelInDb = Math.max(...Object.keys(levelsData).map(n => parseInt(n, 10)), 1);
             let totalStars = 0;
 
             for (let i = 1; i <= maxLevelInDb; i++) {
@@ -500,7 +843,7 @@
             document.getElementById('totalStarsBadge').innerText = `⭐ ${totalStars}`;
         }
 
-        // 4. MEMULAI LEVEL
+        // 4. MEMULAI LEVEL (Acakan Putaran Terpisah agar Tidak Muncul Ganda Berurutan)
         function startLevel(lvl) {
             if (!levelsData[lvl] || levelsData[lvl].length === 0) {
                 alert("Materi untuk level ini belum tersedia di database.");
@@ -510,18 +853,25 @@
             currentLevel = lvl;
             let levelItems = levelsData[lvl];
             
-            fcDeck = []; qzDeck = [];
             fcMistakes = 0; qzMistakes = 0;
 
-            levelItems.forEach(item => {
-                fcDeck.push(item);
-                if (item.isQuiz) {
-                    fcDeck.push(item);
-                    qzDeck.push(item);
-                }
-            });
+            // Putaran 1: semua kata diacak; Putaran 2: kata kuis diacak terpisah
+            let round1 = [...levelItems];
+            shuffleArray(round1);
 
-            shuffleArray(fcDeck); shuffleArray(qzDeck);
+            let round2 = levelItems.filter(item => item.isQuiz);
+            shuffleArray(round2);
+
+            if (round1.length > 0 && round2.length > 1 && round1[round1.length - 1].word === round2[0].word) {
+                const swapIdx = round2.findIndex(item => item.word !== round1[round1.length - 1].word);
+                if (swapIdx > 0) {
+                    [round2[0], round2[swapIdx]] = [round2[swapIdx], round2[0]];
+                }
+            }
+
+            fcDeck = [...round1, ...round2];
+            qzDeck = levelItems.filter(item => item.isQuiz);
+            shuffleArray(qzDeck);
             
             fcTotal = fcDeck.length;
             qzTotal = qzDeck.length;
@@ -533,6 +883,7 @@
         // 5. ALUR FLASHCARD
         function loadNextFc() {
             exitVideoFullscreen();
+            destroyAllPlayers();
             if (fcDeck.length === 0) {
                 if (qzDeck.length > 0) {
                     switchView('quiz');
@@ -563,18 +914,7 @@
             document.getElementById('fcContent').classList.add('hidden');
             document.getElementById('fcAnswerSection').classList.remove('hidden');
             
-            const vData = getFirstVideoParams(fcCurrent.rawHtml, false);
-            const container = document.getElementById('fcVideoContainer');
-            container.innerHTML = vData ? 
-                `<div class="fullscreen-stage">
-                     <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
-                     <div class="iframe-wrapper">${vData.iframeHtml}</div>
-                 </div>
-                 <div class="video-actions">
-                     <button class="action-btn" onclick="let b=this.closest('.video-block'); toggleFullscreen(b);">⛶ Layar Penuh</button>
-                     <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 0.5, false);">🐢 Lambat</button>
-                     <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 1, false);">🔄 Ulangi</button>
-                 </div>` : '<p>Video error</p>';
+            renderVideoInto(document.getElementById('fcVideoContainer'), fcCurrent.rawHtml, '', false);
         }
 
         function fcNextCard(isRemembered) {
@@ -591,6 +931,7 @@
         // 6. ALUR KUIS
         function loadNextQz() {
             exitVideoFullscreen();
+            destroyAllPlayers();
             if (qzDeck.length === 0) {
                 showResult();
                 return;
@@ -604,28 +945,8 @@
             document.getElementById('qzProgressFill').style.width = pct + '%';
             document.getElementById('qzProgressTxt').innerText = pct + '%';
 
-            const vData = getFirstVideoParams(qzCurrent.rawHtml, true);
             const coverHtml = buildCoverOverlayHtml(qzCurrent.cover);
-            const container = document.getElementById('qzVideoContainer');
-
-            container.innerHTML = vData ? 
-                `<div class="fullscreen-stage">
-                     <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
-                     <div class="iframe-wrapper">
-                         ${vData.iframeHtml}
-                         ${coverHtml}
-                     </div>
-                 </div>
-                 <div class="video-actions">
-                     <button class="action-btn" onclick="let b=this.closest('.video-block'); toggleFullscreen(b);">⛶ Layar Penuh</button>
-                     <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 0.5, true);">🐢 Lambat</button>
-                     <button class="action-btn" onclick="let b=this.closest('.video-block'); replayVideo(b, ${vData.seconds}, 1, true);">🔄 Ulangi</button>
-                 </div>` : '';
-
-            const qzIframe = container.querySelector('iframe');
-            if (qzIframe) {
-                qzIframe.onload = () => sendMuteCommand(qzIframe);
-            }
+            renderVideoInto(document.getElementById('qzVideoContainer'), qzCurrent.rawHtml, coverHtml, true);
 
             let options = generateOptions(qzCurrent);
             let optContainer = document.getElementById('qzOptionsContainer');
@@ -669,6 +990,9 @@
             if (isCorrect) {
                 btn.classList.add('correct');
                 btn.innerHTML += '<span>✅</span>';
+
+                // Buka penutup teks secara halus saat jawaban benar
+                document.querySelectorAll('#qzVideoContainer .cover-overlay').forEach(el => el.classList.add('revealed'));
                 
                 document.querySelectorAll('.option-btn').forEach(b => { if (b !== btn) b.classList.add('disabled'); });
 
@@ -676,7 +1000,7 @@
                     qzDeck.push(qzCurrent); 
                 }
 
-                setTimeout(loadNextQz, 1000);
+                setTimeout(loadNextQz, 1300);
             } else {
                 if (!hasGuessedWrongQz) {
                     qzMistakes++; 
@@ -751,7 +1075,7 @@
             renderMap();
         }
 
-        // 8. UTILITAS VIDEO, MUTE, & KOTAK PENUTUP
+        // 8. UTILITAS VIDEO & KOTAK PENUTUP
         function parseCoverConfig(coverStr) {
             if (!coverStr) return null;
             const clean = coverStr.trim().toUpperCase();
@@ -776,79 +1100,101 @@
             return `<div class="cover-overlay" style="left:${box.left}%; top:${box.top}%; width:${box.width}%; height:${box.height}%;">🙈 Tebak Isyarat</div>`;
         }
 
-        function buildStandardYoutubeSrc(rawSrc, opts = {}) {
-            if (!rawSrc) return '';
-            try {
-                const url = new URL(rawSrc, window.location.origin);
-                url.searchParams.delete('controls');
-                url.searchParams.set('rel', '0');
-                url.searchParams.set('playsinline', '1');
-                url.searchParams.set('enablejsapi', '1');
-                if (opts.start !== undefined && opts.start !== null) {
-                    url.searchParams.set('start', String(opts.start));
+        function parseYoutubeData(iframeSrc) {
+            let videoId = null;
+            let start = 0;
+            let end = null;
+            let host = 'https://www.youtube.com';
+
+            if (iframeSrc) {
+                if (iframeSrc.includes('youtube-nocookie.com')) {
+                    host = 'https://www.youtube-nocookie.com';
                 }
-                if (opts.autoplay) {
-                    url.searchParams.set('autoplay', '1');
-                } else {
-                    url.searchParams.delete('autoplay');
+                const vMatch = iframeSrc.match(/embed\/([a-zA-Z0-9_-]{6,})/);
+                if (vMatch) videoId = vMatch[1];
+
+                try {
+                    const u = new URL(iframeSrc, window.location.origin);
+                    const sRaw = u.searchParams.get('start');
+                    const eRaw = u.searchParams.get('end');
+                    if (sRaw !== null && !isNaN(parseFloat(sRaw))) {
+                        start = Math.max(0, Math.floor(parseFloat(sRaw)));
+                    }
+                    if (eRaw !== null && !isNaN(parseFloat(eRaw))) {
+                        const eVal = Math.floor(parseFloat(eRaw));
+                        if (eVal > start) end = eVal;
+                    }
+                } catch (e) {
+                    const sMatch = iframeSrc.match(/[?&]start=(\d+)/);
+                    if (sMatch) start = parseInt(sMatch[1], 10);
+                    const eMatch = iframeSrc.match(/[?&]end=(\d+)/);
+                    if (eMatch) {
+                        const eVal = parseInt(eMatch[1], 10);
+                        if (eVal > start) end = eVal;
+                    }
                 }
-                if (opts.isQuiz) {
-                    url.searchParams.set('mute', '1');
-                    url.searchParams.set('fs', '0');
-                } else {
-                    url.searchParams.delete('mute');
-                    url.searchParams.set('fs', '1');
-                }
-                return url.toString();
-            } catch (e) {
-                return rawSrc;
             }
+            return { videoId, start, end, host };
         }
 
-        function getFirstVideoParams(rawHtml, isQuiz = false) {
+        function renderVideoInto(container, rawHtml, coverHtml, isQuiz) {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = rawHtml;
             const iframe = tempDiv.querySelector('iframe');
-            if (!iframe) return null;
+            if (!iframe) {
+                container.innerHTML = '<p>Video tidak ditemukan.</p>';
+                return;
+            }
 
-            let rawSrc = iframe.getAttribute('src') || '';
-            let stdSrc = buildStandardYoutubeSrc(rawSrc, { isQuiz });
-            iframe.setAttribute('src', stdSrc);
-            if (!isQuiz) iframe.setAttribute('allowfullscreen', '');
+            const rawSrc = iframe.getAttribute('src') || '';
+            const parsed = parseYoutubeData(rawSrc);
+            const pKey = 'c' + (++playerSeq);
 
-            let seconds = 0;
-            let startMatch = stdSrc.match(/[?&]start=(\d+)/);
-            if (startMatch) seconds = parseInt(startMatch[1]);
-            
-            return { iframeHtml: iframe.outerHTML, seconds };
-        }
-
-        function sendMuteCommand(iframe) {
-            if (!iframe || !iframe.contentWindow) return;
-            iframe.contentWindow.postMessage(JSON.stringify({
-                event: 'command',
-                func: 'mute',
-                args: []
-            }), '*');
-        }
-
-        function replayVideo(block, seconds, speed = 1, isQuiz = false) {
-            if (!block) return;
-            const iframe = block.querySelector('iframe');
-            if (!iframe) return;
-
-            iframe.src = buildStandardYoutubeSrc(iframe.src, { start: seconds, autoplay: true, isQuiz });
-
-            setTimeout(() => {
-                if (isQuiz) sendMuteCommand(iframe);
-                if (speed !== 1 && iframe.contentWindow) {
-                    iframe.contentWindow.postMessage(JSON.stringify({
-                        event: 'command',
-                        func: 'setPlaybackRate',
-                        args: [speed]
-                    }), '*');
-                }
-            }, 1500);
+            if (parsed.videoId) {
+                container.innerHTML = `
+                    <div class="creator-row" id="creator-${pKey}"></div>
+                    <div class="fullscreen-stage">
+                        <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
+                        <div class="iframe-wrapper">
+                            <div id="yt-mount-${pKey}"></div>
+                            ${coverHtml}
+                        </div>
+                    </div>
+                    <div class="video-actions">
+                        <button type="button" class="action-btn" onclick="replayVideo('${pKey}')" title="Ulangi">
+                            <span class="btn-ico">🔄</span>
+                            <span>Ulangi</span>
+                        </button>
+                        <button type="button" class="action-btn" id="slow-${pKey}" onclick="toggleSlow('${pKey}')" title="Lambat 0.5x">
+                            <span class="btn-ico">🐢</span>
+                            <span>Lambat</span>
+                        </button>
+                        <button type="button" class="action-btn" id="loop-${pKey}" onclick="toggleLoop('${pKey}')" title="Ulangi Terus">
+                            <span class="btn-ico">🔁</span>
+                            <span>Loop</span>
+                        </button>
+                        <button type="button" class="action-btn" onclick="toggleFullscreen(this.closest('.video-block'))" title="Layar Penuh">
+                            <span class="btn-ico">⛶</span>
+                            <span>Penuh</span>
+                        </button>
+                    </div>
+                `;
+                mountYoutubePlayer(pKey, parsed, isQuiz);
+            } else {
+                if (!isQuiz) iframe.setAttribute('allowfullscreen', '');
+                container.innerHTML = `
+                    <div class="fullscreen-stage">
+                        <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
+                        <div class="iframe-wrapper">
+                            ${iframe.outerHTML}
+                            ${coverHtml}
+                        </div>
+                    </div>
+                    <div class="video-actions" style="grid-template-columns: 1fr;">
+                        <button type="button" class="action-btn" onclick="toggleFullscreen(this.closest('.video-block'))">⛶ Penuh</button>
+                    </div>
+                `;
+            }
         }
 
         function shuffleArray(array) {
