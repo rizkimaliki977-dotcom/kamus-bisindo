@@ -25,6 +25,7 @@
             --accent-green: #2ecc71;
             --accent-red: #e74c3c;
             --accent-blue: #3498db;
+            --accent-blue-soft: rgba(52, 152, 219, 0.14);
         }
 
         [data-theme="dark"] {
@@ -37,7 +38,8 @@
             --btn-hover: #3a3a3a;
             --shadow: rgba(0,0,0,0.3);
             --subtext-color: #aaaaaa;
-            --accent-blue: #2980b9;
+            --accent-blue: #5dade2;
+            --accent-blue-soft: rgba(93, 173, 226, 0.18);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,7 +72,8 @@
         .reset-btn:hover { text-decoration: underline; }
 
         /* Video Container, Fullscreen Stage & Kotak Penutup */
-        .video-item { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+        .video-item { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+        .creator-row { text-align: left; font-size: 12px; font-weight: 600; color: var(--subtext-color); display: none; padding-left: 2px; }
         .fullscreen-stage {
             position: relative;
             width: 100%;
@@ -85,6 +88,7 @@
             inset: 0;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             z-index: 9999;
             border-radius: 0;
             display: flex;
@@ -98,10 +102,13 @@
         .fullscreen-stage.pseudo-fullscreen .iframe-wrapper {
             width: min(100vw, calc(100vh * 16 / 9));
             height: min(100vh, calc(100vw * 9 / 16));
+            width: min(100vw, calc(100dvh * 16 / 9));
+            height: min(100dvh, calc(100vw * 9 / 16));
             border: none;
             border-radius: 0;
         }
-        .iframe-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
+        .iframe-wrapper iframe,
+        .iframe-wrapper > div { width: 100%; height: 100%; border: none; display: block; }
         .exit-fs-btn {
             display: none;
             position: absolute;
@@ -141,13 +148,48 @@
             z-index: 10;
             pointer-events: none;
             user-select: none;
+            opacity: 1;
+            transition: opacity 0.45s ease, transform 0.45s ease;
         }
-        .video-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-        .action-btn { display: inline-flex; align-items: center; gap: 5px; background-color: var(--btn-bg); border: 1.5px solid var(--border-color); border-radius: 20px; padding: 8px 13px; font-size: 12px; font-weight: 600; color: var(--text-color); cursor: pointer; text-decoration: none; }
+        .cover-overlay.revealed {
+            opacity: 0;
+            transform: scale(0.97);
+        }
+
+        /* Kontrol Video Ramah Jempol */
+        .video-actions-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+        .video-actions-primary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .video-actions-secondary { display: flex; justify-content: flex-end; gap: 8px; }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            background-color: var(--btn-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
         .action-btn:hover { background-color: var(--btn-hover); }
+        .action-btn.active { border-color: var(--accent-blue); background-color: var(--accent-blue-soft); color: var(--accent-blue); }
+        .video-actions-primary .action-btn { flex-direction: column; gap: 2px; min-height: 48px; }
+        .video-actions-primary .action-btn .btn-ico { font-size: 15px; line-height: 1.1; }
+        .video-actions-secondary .action-btn { padding: 6px 12px; border-radius: 20px; font-weight: 600; color: var(--subtext-color); }
+        .video-actions-secondary .action-btn:hover { color: var(--text-color); }
+
+        @media (min-width: 500px) {
+            .video-actions-primary .action-btn { flex-direction: row; gap: 6px; font-size: 12px; min-height: 40px; }
+        }
 
         /* Tombol Pilihan Ganda */
-        .options-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+        .options-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
         .option-btn { background-color: var(--btn-bg); border: 2px solid var(--border-color); border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 700; color: var(--text-color); cursor: pointer; transition: all 0.2s; text-align: left; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px var(--shadow); }
         
         .option-btn:hover:not(.disabled) { transform: translateY(-2px); border-color: var(--accent-blue); }
@@ -202,11 +244,12 @@
                 
                 <!-- Video Section -->
                 <div class="video-item" id="videoSection">
+                    <div class="creator-row" id="quizCreatorLabel"></div>
                     <div class="fullscreen-stage" id="quizFullscreenStage">
                         <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
                         <div class="iframe-wrapper" id="videoContainer"></div>
                     </div>
-                    <div class="video-actions" id="videoControls"></div>
+                    <div class="video-actions-wrap" id="videoControls"></div>
                 </div>
 
                 <!-- Pilihan Ganda -->
@@ -234,43 +277,293 @@
             }
         });
 
-        // Kontrol Layar Penuh (Mengunci rasio 16:9 agar penutup teks tidak bergeser)
+        // === LAYAR PENUH & AUTO-ROTASI LANDSCAPE ===
+        function lockLandscape() {
+            if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                screen.orientation.lock('landscape').catch(() => {});
+            }
+        }
+
+        function unlockOrientation() {
+            if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+                try { screen.orientation.unlock(); } catch (e) {}
+            }
+        }
+
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                unlockOrientation();
+            }
+        }
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
         function toggleFullscreen() {
             const stage = document.getElementById('quizFullscreenStage');
             if (!stage) return;
 
             const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
             if (isNativeFs) {
-                if (document.exitFullscreen) document.exitFullscreen();
-                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-                stage.classList.remove('pseudo-fullscreen');
+                exitVideoFullscreen();
                 return;
             }
             if (stage.classList.contains('pseudo-fullscreen')) {
                 stage.classList.remove('pseudo-fullscreen');
+                unlockOrientation();
                 return;
             }
             if (stage.requestFullscreen) {
-                stage.requestFullscreen().catch(() => stage.classList.add('pseudo-fullscreen'));
+                stage.requestFullscreen()
+                    .then(() => lockLandscape())
+                    .catch(() => {
+                        stage.classList.add('pseudo-fullscreen');
+                        lockLandscape();
+                    });
             } else if (stage.webkitRequestFullscreen) {
                 stage.webkitRequestFullscreen();
+                lockLandscape();
             } else {
                 stage.classList.add('pseudo-fullscreen');
+                lockLandscape();
             }
         }
 
         function exitVideoFullscreen() {
             const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
             if (isNativeFs) {
-                if (document.exitFullscreen) document.exitFullscreen();
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
                 else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
             }
             document.querySelectorAll('.fullscreen-stage.pseudo-fullscreen').forEach(el => {
                 el.classList.remove('pseudo-fullscreen');
             });
+            unlockOrientation();
         }
 
+        // === YOUTUBE IFRAME PLAYER API ===
+        let ytApiCallbacks = [];
+        let ytApiRequested = false;
+        let playerSeq = 0;
+        let activePlayer = null;
+
+        window.onYouTubeIframeAPIReady = function() {
+            const cbs = ytApiCallbacks.slice();
+            ytApiCallbacks = [];
+            cbs.forEach(cb => cb());
+        };
+
+        function ensureYouTubeAPI(callback) {
+            if (window.YT && window.YT.Player) {
+                callback();
+                return;
+            }
+            ytApiCallbacks.push(callback);
+            if (!ytApiRequested) {
+                ytApiRequested = true;
+                const tag = document.createElement('script');
+                tag.src = 'https://www.youtube.com/iframe_api';
+                const firstScript = document.getElementsByTagName('script')[0];
+                firstScript.parentNode.insertBefore(tag, firstScript);
+            }
+        }
+
+        function stopEndWatcher() {
+            if (activePlayer && activePlayer.watchTimer) {
+                clearInterval(activePlayer.watchTimer);
+                activePlayer.watchTimer = null;
+            }
+        }
+
+        function startEndWatcher(pKey) {
+            stopEndWatcher();
+            if (!activePlayer || activePlayer.key !== pKey || activePlayer.end === null) return;
+
+            activePlayer.watchTimer = setInterval(() => {
+                if (!activePlayer || activePlayer.key !== pKey) return;
+                const p = activePlayer.player;
+                if (!p || typeof p.getCurrentTime !== 'function' || typeof p.getPlayerState !== 'function') return;
+                if (!window.YT || p.getPlayerState() !== YT.PlayerState.PLAYING) return;
+                if (Date.now() - activePlayer.lastSeekAt < 500) return;
+
+                if (p.getCurrentTime() >= activePlayer.end) {
+                    if (activePlayer.isLoop) {
+                        activePlayer.lastSeekAt = Date.now();
+                        p.seekTo(activePlayer.start, true);
+                        p.playVideo();
+                    } else {
+                        p.pauseVideo();
+                    }
+                }
+            }, 200);
+        }
+
+        function destroyActivePlayer() {
+            stopEndWatcher();
+            if (activePlayer && activePlayer.player && typeof activePlayer.player.destroy === 'function') {
+                try { activePlayer.player.destroy(); } catch (e) {}
+            }
+            activePlayer = null;
+        }
+
+        function updateCreatorLabel(pKey) {
+            if (!activePlayer || activePlayer.key !== pKey || !activePlayer.player || typeof activePlayer.player.getVideoData !== 'function') return;
+            const el = document.getElementById('quizCreatorLabel');
+            if (!el) return;
+            try {
+                const vData = activePlayer.player.getVideoData();
+                if (vData && vData.author) {
+                    el.innerText = '🎥 ' + vData.author;
+                    el.style.display = 'block';
+                }
+            } catch (e) {}
+        }
+
+        function mountYoutubePlayer(pKey, parsed) {
+            destroyActivePlayer();
+            activePlayer = {
+                key: pKey,
+                player: null,
+                ready: false,
+                start: parsed.start,
+                end: parsed.end,
+                isSlow: false,
+                isLoop: false,
+                pendingPlay: false,
+                lastSeekAt: 0,
+                watchTimer: null
+            };
+
+            ensureYouTubeAPI(() => {
+                const mountEl = document.getElementById('yt-mount-' + pKey);
+                if (!mountEl || !activePlayer || activePlayer.key !== pKey) return;
+
+                const playerVars = {
+                    rel: 0,
+                    playsinline: 1,
+                    fs: 0,
+                    mute: 1,
+                    enablejsapi: 1
+                };
+                if (parsed.start > 0) playerVars.start = parsed.start;
+                if (parsed.end !== null) playerVars.end = parsed.end;
+                if (window.location.protocol.startsWith('http')) {
+                    playerVars.origin = window.location.origin;
+                }
+
+                activePlayer.player = new YT.Player('yt-mount-' + pKey, {
+                    host: parsed.host,
+                    videoId: parsed.videoId,
+                    playerVars: playerVars,
+                    events: {
+                        onReady: (e) => {
+                            if (!activePlayer || activePlayer.key !== pKey) return;
+                            activePlayer.ready = true;
+                            e.target.mute();
+                            updateCreatorLabel(pKey);
+                            if (activePlayer.isSlow) e.target.setPlaybackRate(0.5);
+                            if (activePlayer.pendingPlay) {
+                                activePlayer.pendingPlay = false;
+                                activePlayer.lastSeekAt = Date.now();
+                                e.target.seekTo(activePlayer.start, true);
+                                e.target.playVideo();
+                            }
+                        },
+                        onStateChange: (e) => {
+                            if (!activePlayer || activePlayer.key !== pKey || !window.YT) return;
+                            if (e.data === YT.PlayerState.CUED) {
+                                updateCreatorLabel(pKey);
+                            } else if (e.data === YT.PlayerState.BUFFERING) {
+                                try { e.target.mute(); } catch (err) {}
+                            } else if (e.data === YT.PlayerState.PLAYING) {
+                                try { e.target.mute(); } catch (err) {}
+                                updateCreatorLabel(pKey);
+                                const targetRate = activePlayer.isSlow ? 0.5 : 1;
+                                try {
+                                    if (e.target.getPlaybackRate() !== targetRate) {
+                                        e.target.setPlaybackRate(targetRate);
+                                    }
+                                } catch (err) {}
+                                if (activePlayer.end !== null) startEndWatcher(pKey);
+                            } else if (e.data === YT.PlayerState.PAUSED) {
+                                stopEndWatcher();
+                            } else if (e.data === YT.PlayerState.ENDED) {
+                                stopEndWatcher();
+                                if (activePlayer.isLoop) {
+                                    activePlayer.lastSeekAt = Date.now();
+                                    e.target.seekTo(activePlayer.start, true);
+                                    e.target.playVideo();
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        function replayVideo() {
+            if (!activePlayer) return;
+            activePlayer.lastSeekAt = Date.now();
+            if (!activePlayer.ready || !activePlayer.player) {
+                activePlayer.pendingPlay = true;
+                return;
+            }
+            activePlayer.player.mute();
+            activePlayer.player.seekTo(activePlayer.start, true);
+            activePlayer.player.setPlaybackRate(activePlayer.isSlow ? 0.5 : 1);
+            activePlayer.player.playVideo();
+        }
+
+        function toggleSlow() {
+            if (!activePlayer) return;
+            activePlayer.isSlow = !activePlayer.isSlow;
+
+            const btn = document.getElementById('quizSlowBtn');
+            if (btn) btn.classList.toggle('active', activePlayer.isSlow);
+
+            if (!activePlayer.ready || !activePlayer.player) {
+                if (activePlayer.isSlow) activePlayer.pendingPlay = true;
+                return;
+            }
+            activePlayer.player.mute();
+            activePlayer.player.setPlaybackRate(activePlayer.isSlow ? 0.5 : 1);
+            if (activePlayer.isSlow) {
+                const state = window.YT ? activePlayer.player.getPlayerState() : -1;
+                if (state !== YT.PlayerState.PLAYING) {
+                    activePlayer.lastSeekAt = Date.now();
+                    activePlayer.player.seekTo(activePlayer.start, true);
+                    activePlayer.player.playVideo();
+                }
+            }
+        }
+
+        function toggleLoop() {
+            if (!activePlayer) return;
+            activePlayer.isLoop = !activePlayer.isLoop;
+
+            const btn = document.getElementById('quizLoopBtn');
+            if (btn) btn.classList.toggle('active', activePlayer.isLoop);
+
+            if (!activePlayer.ready || !activePlayer.player) {
+                if (activePlayer.isLoop) activePlayer.pendingPlay = true;
+                return;
+            }
+            activePlayer.player.mute();
+            if (activePlayer.isLoop) {
+                if (activePlayer.end !== null) startEndWatcher(activePlayer.key);
+                const state = window.YT ? activePlayer.player.getPlayerState() : -1;
+                if (state !== YT.PlayerState.PLAYING) {
+                    activePlayer.lastSeekAt = Date.now();
+                    activePlayer.player.seekTo(activePlayer.start, true);
+                    activePlayer.player.playVideo();
+                }
+            }
+        }
+
+        // === DATA, CACHE CSV & STATE ===
         const STORAGE_KEY = 'bisindo_kuis_state';
+        const CSV_CACHE_KEY = 'bisindo_csv_cache_v1';
+        const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSx8Kb-ezyZdVw46ruREAydDcWtquytEFrWomKc9zdMgOG0dGbElZz8NmVDMGpvgSJmY9fSDV18LVty/pub?output=csv';
+
         const COVER_PRESETS = {
             'BAWAH': { left: 10, top: 72, width: 80, height: 22 },
             'ATAS': { left: 10, top: 6, width: 80, height: 20 },
@@ -278,53 +571,90 @@
             'ATAS-KANAN': { left: 54, top: 6, width: 42, height: 20 }
         };
         
-        // Data Global
         let allWords = [];
         let quizData = [];
+        let cachedRawRows = null;
+        let sessionInitialized = false;
         
-        // State Sesi
         let deck = [];
         let totalCards = 0;
         let currentItem = null;
         let hasGuessedWrong = false;
 
-        const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSx8Kb-ezyZdVw46ruREAydDcWtquytEFrWomKc9zdMgOG0dGbElZz8NmVDMGpvgSJmY9fSDV18LVty/pub?output=csv';
+        function readCsvCache() {
+            try {
+                const raw = localStorage.getItem(CSV_CACHE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) return parsed.rows;
+            } catch (e) {}
+            return null;
+        }
 
-        // 1. Memuat dan Memproses Data
+        function writeCsvCache(rows) {
+            try {
+                localStorage.setItem(CSV_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows }));
+            } catch (e) {}
+        }
+
+        function applySheetData(rows) {
+            allWords = [];
+            quizData = [];
+
+            rows.forEach(row => {
+                if (!row || !row[0] || row[0].trim() === "") return;
+                let word = row[0].trim();
+                let html = row[1] ? row[1].trim() : "";
+                let isQuizValid = row[3] ? row[3].trim().toUpperCase() === "YA" : false;
+                
+                allWords.push(word);
+
+                if (isQuizValid && html.includes('<iframe')) {
+                    quizData.push({
+                        word: word,
+                        rawHtml: html,
+                        wrong1: row[4] ? row[4].trim() : null,
+                        wrong2: row[5] ? row[5].trim() : null,
+                        wrong3: row[6] ? row[6].trim() : null,
+                        cover: row[8] ? row[8].trim() : ""
+                    });
+                }
+            });
+
+            if (!sessionInitialized) {
+                if (quizData.length > 0) {
+                    sessionInitialized = true;
+                    initQuizSession();
+                } else {
+                    document.getElementById('loadingMsg').innerText = 'Belum ada isyarat yang ditandai "YA" di Kolom D untuk kuis.';
+                }
+            }
+        }
+
+        cachedRawRows = readCsvCache();
+        if (cachedRawRows) applySheetData(cachedRawRows);
+
         Papa.parse(sheetCsvUrl, {
             download: true,
             header: false,
             skipEmptyLines: true,
             complete: function(results) {
                 try {
-                    results.data.forEach(row => {
-                        if (!row || !row[0] || row[0].trim() === "") return;
-                        
-                        let word = row[0].trim();
-                        let html = row[1] ? row[1].trim() : "";
-                        let isQuizValid = row[3] ? row[3].trim().toUpperCase() === "YA" : false;
-                        
-                        allWords.push(word);
-
-                        if (isQuizValid && html.includes('<iframe')) {
-                            quizData.push({
-                                word: word,
-                                rawHtml: html,
-                                wrong1: row[4] ? row[4].trim() : null,
-                                wrong2: row[5] ? row[5].trim() : null,
-                                wrong3: row[6] ? row[6].trim() : null,
-                                cover: row[8] ? row[8].trim() : ""
-                            });
-                        }
-                    });
-
-                    if (quizData.length > 0) {
-                        initQuizSession();
-                    } else {
-                        document.getElementById('loadingMsg').innerText = 'Belum ada isyarat yang ditandai "YA" di Kolom D untuk kuis.';
-                    }
+                    if (!results || !Array.isArray(results.data) || results.data.length === 0) return;
+                    const changed = !cachedRawRows || cachedRawRows.length !== results.data.length ||
+                        JSON.stringify(cachedRawRows) !== JSON.stringify(results.data);
+                    writeCsvCache(results.data);
+                    cachedRawRows = results.data;
+                    if (changed) applySheetData(results.data);
                 } catch (e) {
-                    document.getElementById('loadingMsg').innerText = 'Gagal memproses data kamus.';
+                    if (!cachedRawRows) {
+                        document.getElementById('loadingMsg').innerText = 'Gagal memproses data kamus.';
+                    }
+                }
+            },
+            error: function() {
+                if (!cachedRawRows) {
+                    document.getElementById('loadingMsg').innerText = 'Gagal mengunduh data dari Google Sheets.';
                 }
             }
         });
@@ -336,10 +666,15 @@
 
             let saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
-                let state = JSON.parse(saved);
-                deck = state.deck;
-                totalCards = state.totalCards;
-                currentItem = state.currentItem;
+                try {
+                    let state = JSON.parse(saved);
+                    deck = state.deck || [];
+                    totalCards = state.totalCards || 0;
+                    currentItem = state.currentItem || null;
+                } catch (e) {
+                    startNewQuiz();
+                    return;
+                }
             } else {
                 startNewQuiz();
                 return;
@@ -376,6 +711,7 @@
 
         function resetQuiz() {
             if (confirm("Yakin ingin mereset progres kuis kembali ke 0%?")) {
+                destroyActivePlayer();
                 localStorage.removeItem(STORAGE_KEY);
                 startNewQuiz();
             }
@@ -383,6 +719,7 @@
 
         function handleBack() {
             exitVideoFullscreen();
+            destroyActivePlayer();
             saveState();
             window.location.href = 'latihan.html';
         }
@@ -390,6 +727,7 @@
         // 3. Logika Kartu & Pilihan
         function loadNextQuestion() {
             exitVideoFullscreen();
+            destroyActivePlayer();
             if (deck.length === 0) {
                 alert("🎉 Luar Biasa! Anda telah berhasil menyelesaikan semua soal kuis!");
                 localStorage.removeItem(STORAGE_KEY);
@@ -427,59 +765,44 @@
             return `<div class="cover-overlay" style="left:${box.left}%; top:${box.top}%; width:${box.width}%; height:${box.height}%;">🙈 Tebak Isyarat</div>`;
         }
 
-        function buildStandardQuizYoutubeSrc(rawSrc, opts = {}) {
-            if (!rawSrc) return '';
-            try {
-                const url = new URL(rawSrc, window.location.origin);
-                url.searchParams.delete('controls');
-                url.searchParams.set('rel', '0');
-                url.searchParams.set('playsinline', '1');
-                url.searchParams.set('enablejsapi', '1');
-                url.searchParams.set('mute', '1');
-                url.searchParams.set('fs', '0');
-                if (opts.start !== undefined && opts.start !== null) {
-                    url.searchParams.set('start', String(opts.start));
+        function parseYoutubeData(iframeSrc) {
+            let videoId = null;
+            let start = 0;
+            let end = null;
+            let host = 'https://www.youtube.com';
+
+            if (iframeSrc) {
+                if (iframeSrc.includes('youtube-nocookie.com')) {
+                    host = 'https://www.youtube-nocookie.com';
                 }
-                if (opts.autoplay) {
-                    url.searchParams.set('autoplay', '1');
-                } else {
-                    url.searchParams.delete('autoplay');
+                const vMatch = iframeSrc.match(/embed\/([a-zA-Z0-9_-]{6,})/);
+                if (vMatch) videoId = vMatch[1];
+
+                try {
+                    const u = new URL(iframeSrc, window.location.origin);
+                    const sRaw = u.searchParams.get('start');
+                    const eRaw = u.searchParams.get('end');
+                    if (sRaw !== null && !isNaN(parseFloat(sRaw))) {
+                        start = Math.max(0, Math.floor(parseFloat(sRaw)));
+                    }
+                    if (eRaw !== null && !isNaN(parseFloat(eRaw))) {
+                        const eVal = Math.floor(parseFloat(eRaw));
+                        if (eVal > start) end = eVal;
+                    }
+                } catch (e) {
+                    const sMatch = iframeSrc.match(/[?&]start=(\d+)/);
+                    if (sMatch) start = parseInt(sMatch[1], 10);
+                    const eMatch = iframeSrc.match(/[?&]end=(\d+)/);
+                    if (eMatch) {
+                        const eVal = parseInt(eMatch[1], 10);
+                        if (eVal > start) end = eVal;
+                    }
                 }
-                return url.toString();
-            } catch (e) {
-                return rawSrc;
             }
-        }
 
-        function getFirstVideoParams(rawHtml) {
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = rawHtml;
-            const iframe = tempDiv.querySelector('iframe');
-            if (!iframe) return null;
-
-            let rawSrc = iframe.getAttribute('src') || '';
-            let stdSrc = buildStandardQuizYoutubeSrc(rawSrc);
-            iframe.setAttribute('src', stdSrc);
-
-            let videoId = null, seconds = 0;
-            let vMatch = stdSrc.match(/embed\/([a-zA-Z0-9_-]+)/);
-            if (vMatch) videoId = vMatch[1];
-            let startMatch = stdSrc.match(/[?&]start=(\d+)/);
-            if (startMatch) seconds = parseInt(startMatch[1]);
-            
-            let watchUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : stdSrc;
-            if (videoId && seconds > 0) watchUrl += `&t=${seconds}s`;
-
-            return { iframeHtml: iframe.outerHTML, watchUrl, seconds };
-        }
-
-        function sendMuteCommand(iframe) {
-            if (!iframe || !iframe.contentWindow) return;
-            iframe.contentWindow.postMessage(JSON.stringify({
-                event: 'command',
-                func: 'mute',
-                args: []
-            }), '*');
+            let watchUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : (iframeSrc || '');
+            if (videoId && start > 0) watchUrl += `&t=${start}s`;
+            return { videoId, start, end, host, watchUrl };
         }
 
         function renderCard() {
@@ -491,27 +814,59 @@
             document.getElementById('progressTextDetail').innerText = `${completed} dari ${totalCards} Selesai`;
             document.getElementById('progressPercentText').innerText = `${percent}%`;
 
-            const videoData = getFirstVideoParams(currentItem.rawHtml);
+            const creatorLabel = document.getElementById('quizCreatorLabel');
+            creatorLabel.style.display = 'none';
+            creatorLabel.innerText = '';
+
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = currentItem.rawHtml;
+            const iframe = tempDiv.querySelector('iframe');
             const coverHtml = buildCoverOverlayHtml(currentItem.cover);
             const videoContainer = document.getElementById('videoContainer');
+            const videoControls = document.getElementById('videoControls');
 
-            videoContainer.innerHTML = videoData ? `
-                ${videoData.iframeHtml}
-                ${coverHtml}
-            ` : '<p>Video tidak ditemukan.</p>';
+            if (!iframe) {
+                videoContainer.innerHTML = '<p style="color:#fff; padding:20px;">Video tidak ditemukan.</p>';
+                videoControls.innerHTML = '';
+            } else {
+                const rawSrc = iframe.getAttribute('src') || '';
+                const parsed = parseYoutubeData(rawSrc);
+                const pKey = 'q' + (++playerSeq);
 
-            const qzIframe = videoContainer.querySelector('iframe');
-            if (qzIframe) {
-                qzIframe.onload = () => sendMuteCommand(qzIframe);
-            }
-            
-            if (videoData) {
-                document.getElementById('videoControls').innerHTML = `
-                    <button class="action-btn" onclick="toggleFullscreen()" title="Tonton Layar Penuh">⛶ Layar Penuh</button>
-                    <button class="action-btn" onclick="replayVideo(${videoData.seconds}, 0.5);" title="Putar Lambat">🐢 Lambat</button>
-                    <button class="action-btn" onclick="replayVideo(${videoData.seconds}, 1);">🔄 Ulangi</button>
-                    <a class="action-btn" href="${videoData.watchUrl}" target="_blank" rel="noopener">▶ YouTube</a>
-                `;
+                if (parsed.videoId) {
+                    videoContainer.innerHTML = `<div id="yt-mount-${pKey}"></div>${coverHtml}`;
+                    videoControls.innerHTML = `
+                        <div class="video-actions-primary">
+                            <button type="button" class="action-btn" onclick="replayVideo()" title="Ulangi">
+                                <span class="btn-ico">🔄</span>
+                                <span>Ulangi</span>
+                            </button>
+                            <button type="button" class="action-btn" id="quizSlowBtn" onclick="toggleSlow()" title="Putar Lambat 0.5x">
+                                <span class="btn-ico">🐢</span>
+                                <span>Lambat</span>
+                            </button>
+                            <button type="button" class="action-btn" id="quizLoopBtn" onclick="toggleLoop()" title="Ulangi Terus">
+                                <span class="btn-ico">🔁</span>
+                                <span>Loop</span>
+                            </button>
+                            <button type="button" class="action-btn" onclick="toggleFullscreen()" title="Tonton Layar Penuh">
+                                <span class="btn-ico">⛶</span>
+                                <span>Penuh</span>
+                            </button>
+                        </div>
+                        <div class="video-actions-secondary">
+                            <a class="action-btn" href="${escapeHtml(parsed.watchUrl)}" target="_blank" rel="noopener">▶ YouTube</a>
+                        </div>
+                    `;
+                    mountYoutubePlayer(pKey, parsed);
+                } else {
+                    videoContainer.innerHTML = `${iframe.outerHTML}${coverHtml}`;
+                    videoControls.innerHTML = `
+                        <div class="video-actions-primary" style="grid-template-columns: 1fr;">
+                            <button type="button" class="action-btn" onclick="toggleFullscreen()">⛶ Penuh</button>
+                        </div>
+                    `;
+                }
             }
 
             let options = generateOptions(currentItem);
@@ -559,6 +914,9 @@
             if (isCorrect) {
                 btnElement.classList.add('correct');
                 btnElement.innerHTML += '<span>✅</span>';
+
+                // Buka penutup teks secara halus saat jawaban benar
+                document.querySelectorAll('#videoContainer .cover-overlay').forEach(el => el.classList.add('revealed'));
                 
                 const allBtns = document.querySelectorAll('.option-btn');
                 allBtns.forEach(b => {
@@ -573,7 +931,7 @@
                 currentItem = null; 
                 saveState();
 
-                setTimeout(loadNextQuestion, 1200);
+                setTimeout(loadNextQuestion, 1300);
 
             } else {
                 hasGuessedWrong = true;
@@ -586,25 +944,6 @@
             }
         }
 
-        // 5. Utilitas
-        function replayVideo(seconds, speed = 1) {
-            const iframeElement = document.querySelector('#videoContainer iframe');
-            if (!iframeElement) return;
-
-            iframeElement.src = buildStandardQuizYoutubeSrc(iframeElement.src, { start: seconds, autoplay: true });
-
-            setTimeout(() => {
-                sendMuteCommand(iframeElement);
-                if (speed !== 1 && iframeElement.contentWindow) {
-                    iframeElement.contentWindow.postMessage(JSON.stringify({
-                        event: 'command',
-                        func: 'setPlaybackRate',
-                        args: [speed]
-                    }), '*');
-                }
-            }, 1500); 
-        }
-
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -612,7 +951,9 @@
             }
         }
 
-        function escapeHtml(str) { return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
     </script>
 </body>
 </html>
