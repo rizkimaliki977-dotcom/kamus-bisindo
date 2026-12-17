@@ -48,6 +48,7 @@
             --shadow: rgba(0,0,0,0.05);
             --subtext-color: #6c757d;
             --accent-blue: #3498db;
+            --accent-blue-soft: rgba(52, 152, 219, 0.14);
         }
 
         [data-theme="dark"] {
@@ -61,6 +62,7 @@
             --shadow: rgba(0,0,0,0.3);
             --subtext-color: #aaaaaa;
             --accent-blue: #5dade2;
+            --accent-blue-soft: rgba(93, 173, 226, 0.18);
         }
 
         * {
@@ -202,6 +204,16 @@
             margin-bottom: 8px;
         }
 
+        .fuzzy-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--subtext-color);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin: 14px 4px 10px;
+            text-align: center;
+        }
+
         /* Card Isyarat */
         .word-card {
             border: 1.5px solid var(--border-color);
@@ -243,7 +255,7 @@
 
         .card-body {
             display: none;
-            padding: 16px;
+            padding: 14px;
             border-top: 1px solid var(--border-color);
             background-color: var(--bg-color);
         }
@@ -253,11 +265,18 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
         .video-item:last-child {
             margin-bottom: 0;
+        }
+
+        .video-header-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .video-label {
@@ -266,6 +285,13 @@
             letter-spacing: 0.5px;
             text-transform: uppercase;
             color: var(--text-color);
+        }
+
+        .creator-badge {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--subtext-color);
+            display: none;
         }
 
         .fullscreen-stage {
@@ -283,6 +309,7 @@
             inset: 0;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             z-index: 9999;
             border-radius: 0;
             display: flex;
@@ -306,11 +333,14 @@
         .fullscreen-stage.pseudo-fullscreen .iframe-container {
             width: min(100vw, calc(100vh * 16 / 9));
             height: min(100vh, calc(100vw * 9 / 16));
+            width: min(100vw, calc(100dvh * 16 / 9));
+            height: min(100dvh, calc(100vw * 9 / 16));
             border: none;
             border-radius: 0;
         }
 
-        .iframe-container iframe {
+        .iframe-container iframe,
+        .iframe-container > div {
             width: 100%;
             height: 100%;
             border: none;
@@ -341,32 +371,88 @@
             gap: 6px;
         }
 
-        .action-buttons {
+        /* Kontrol Video Ramah Jempol */
+        .action-controls {
             display: flex;
+            flex-direction: column;
             gap: 8px;
+            margin-top: 2px;
+        }
+
+        .action-row-primary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .action-row-secondary {
+            display: flex;
             justify-content: flex-end;
+            gap: 8px;
             flex-wrap: wrap;
-            margin-top: 4px;
         }
 
         .action-btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 5px;
             background-color: var(--btn-bg);
             border: 1.5px solid var(--border-color);
-            border-radius: 20px;
-            padding: 8px 13px;
+            border-radius: 14px;
+            padding: 9px 10px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--text-color);
             cursor: pointer;
             text-decoration: none;
-            transition: background 0.2s;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .action-btn:hover {
             background-color: var(--btn-hover);
+        }
+
+        .action-btn.active {
+            border-color: var(--accent-blue);
+            background-color: var(--accent-blue-soft);
+            color: var(--accent-blue);
+        }
+
+        .action-row-primary .action-btn {
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 4px;
+            font-size: 11px;
+            border-radius: 12px;
+            min-height: 48px;
+        }
+
+        .action-row-primary .action-btn .btn-ico {
+            font-size: 15px;
+            line-height: 1.1;
+        }
+
+        .action-row-secondary .action-btn {
+            padding: 6px 12px;
+            font-size: 11.5px;
+            font-weight: 600;
+            border-radius: 20px;
+            color: var(--subtext-color);
+        }
+
+        .action-row-secondary .action-btn:hover {
+            color: var(--text-color);
+        }
+
+        @media (min-width: 520px) {
+            .action-row-primary .action-btn {
+                flex-direction: row;
+                gap: 6px;
+                font-size: 12px;
+                min-height: 40px;
+            }
         }
 
         .status-msg {
@@ -468,7 +554,7 @@
 
         .tab-item.active {
             color: var(--accent-blue);
-            background-color: rgba(52, 152, 219, 0.12);
+            background-color: var(--accent-blue-soft);
         }
 
         /* Modal */
@@ -576,7 +662,7 @@
         <!-- Search Bar -->
         <div class="search-box">
             <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" placeholder="Cari isyarat..." onfocus="switchToSearchView()" oninput="handleSearchInput()">
+            <input type="text" id="searchInput" placeholder="Cari isyarat..." onfocus="switchToSearchView()" oninput="debouncedSearch()">
             <button class="clear-btn" id="clearSearchBtn" onclick="switchToHomeView()">✕</button>
         </div>
 
@@ -669,16 +755,48 @@
 
         initTheme();
 
-        // Fitur Tombol ESC
+        // Tombol ESC
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape' || event.keyCode === 27) {
-                exitVideoFullscreen();
+                if (isAnyFullscreenActive()) {
+                    exitVideoFullscreen();
+                    return;
+                }
+                closeActiveCard();
                 switchToHomeView();
                 document.getElementById('searchInput').blur();
             }
         });
 
-        // Kontrol Layar Penuh
+        // === LAYAR PENUH & AUTO-ROTASI LANDSCAPE ===
+        function lockLandscape() {
+            if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                screen.orientation.lock('landscape').catch(() => {});
+            }
+        }
+
+        function unlockOrientation() {
+            if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+                try { screen.orientation.unlock(); } catch (e) {}
+            }
+        }
+
+        function isAnyFullscreenActive() {
+            return !!(
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.querySelector('.fullscreen-stage.pseudo-fullscreen')
+            );
+        }
+
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                unlockOrientation();
+            }
+        }
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
         function toggleFullscreen(videoItem) {
             if (!videoItem) return;
             const stage = videoItem.querySelector('.fullscreen-stage');
@@ -686,78 +804,382 @@
 
             const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
             if (isNativeFs) {
-                if (document.exitFullscreen) document.exitFullscreen();
-                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-                stage.classList.remove('pseudo-fullscreen');
+                exitVideoFullscreen();
                 return;
             }
             if (stage.classList.contains('pseudo-fullscreen')) {
                 stage.classList.remove('pseudo-fullscreen');
+                unlockOrientation();
                 return;
             }
             if (stage.requestFullscreen) {
-                stage.requestFullscreen().catch(() => stage.classList.add('pseudo-fullscreen'));
+                stage.requestFullscreen()
+                    .then(() => lockLandscape())
+                    .catch(() => {
+                        stage.classList.add('pseudo-fullscreen');
+                        lockLandscape();
+                    });
             } else if (stage.webkitRequestFullscreen) {
                 stage.webkitRequestFullscreen();
+                lockLandscape();
             } else {
                 stage.classList.add('pseudo-fullscreen');
+                lockLandscape();
             }
         }
 
         function exitVideoFullscreen() {
             const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
             if (isNativeFs) {
-                if (document.exitFullscreen) document.exitFullscreen();
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
                 else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
             }
             document.querySelectorAll('.fullscreen-stage.pseudo-fullscreen').forEach(el => {
                 el.classList.remove('pseudo-fullscreen');
             });
+            unlockOrientation();
         }
 
-        // Variabel Data
+        // === YOUTUBE IFRAME PLAYER API LOADER ===
+        let ytApiCallbacks = [];
+        let ytApiRequested = false;
+        let playerSeq = 0;
+        let activePlayers = {};
+
+        window.onYouTubeIframeAPIReady = function() {
+            const cbs = ytApiCallbacks.slice();
+            ytApiCallbacks = [];
+            cbs.forEach(cb => cb());
+        };
+
+        function ensureYouTubeAPI(callback) {
+            if (window.YT && window.YT.Player) {
+                callback();
+                return;
+            }
+            ytApiCallbacks.push(callback);
+            if (!ytApiRequested) {
+                ytApiRequested = true;
+                const tag = document.createElement('script');
+                tag.src = 'https://www.youtube.com/iframe_api';
+                const firstScript = document.getElementsByTagName('script')[0];
+                firstScript.parentNode.insertBefore(tag, firstScript);
+            }
+        }
+
+        function stopEndWatcher(pKey) {
+            const meta = activePlayers[pKey];
+            if (meta && meta.watchTimer) {
+                clearInterval(meta.watchTimer);
+                meta.watchTimer = null;
+            }
+        }
+
+        function startEndWatcher(pKey) {
+            stopEndWatcher(pKey);
+            const meta = activePlayers[pKey];
+            if (!meta || meta.end === null) return;
+
+            meta.watchTimer = setInterval(() => {
+                const p = meta.player;
+                if (!p || typeof p.getCurrentTime !== 'function' || typeof p.getPlayerState !== 'function') return;
+                if (!window.YT || p.getPlayerState() !== YT.PlayerState.PLAYING) return;
+                if (Date.now() - meta.lastSeekAt < 500) return;
+
+                const t = p.getCurrentTime();
+                if (t >= meta.end) {
+                    if (meta.isLoop) {
+                        meta.lastSeekAt = Date.now();
+                        p.seekTo(meta.start, true);
+                        p.playVideo();
+                    } else if (!meta.endTriggeredOnce && t < meta.end + 1.5) {
+                        meta.endTriggeredOnce = true;
+                        p.pauseVideo();
+                    }
+                }
+            }, 200);
+        }
+
+        function pauseOtherPlayers(exceptKey) {
+            Object.keys(activePlayers).forEach(key => {
+                if (key === exceptKey) return;
+                const p = activePlayers[key] && activePlayers[key].player;
+                if (p && typeof p.getPlayerState === 'function' && window.YT && p.getPlayerState() === YT.PlayerState.PLAYING) {
+                    try { p.pauseVideo(); } catch (e) {}
+                }
+            });
+        }
+
+        function destroyAllPlayers() {
+            Object.keys(activePlayers).forEach(pKey => {
+                stopEndWatcher(pKey);
+                const p = activePlayers[pKey] && activePlayers[pKey].player;
+                if (p && typeof p.destroy === 'function') {
+                    try { p.destroy(); } catch (e) {}
+                }
+            });
+            activePlayers = {};
+        }
+
+        function updateCreatorLabel(pKey) {
+            const meta = activePlayers[pKey];
+            if (!meta || !meta.player || typeof meta.player.getVideoData !== 'function') return;
+            const el = document.getElementById('creator-' + pKey);
+            if (!el) return;
+            try {
+                const vData = meta.player.getVideoData();
+                if (vData && vData.author) {
+                    el.innerText = '· ' + vData.author;
+                    el.style.display = 'inline';
+                }
+            } catch (e) {}
+        }
+
+        function mountYoutubePlayer(pKey, parsed) {
+            activePlayers[pKey] = {
+                player: null,
+                ready: false,
+                start: parsed.start,
+                end: parsed.end,
+                isSlow: false,
+                isLoop: false,
+                pendingPlay: false,
+                lastSeekAt: 0,
+                endTriggeredOnce: false,
+                watchTimer: null
+            };
+
+            ensureYouTubeAPI(() => {
+                const mountEl = document.getElementById('yt-mount-' + pKey);
+                if (!mountEl || !activePlayers[pKey]) return;
+
+                const playerVars = {
+                    rel: 0,
+                    playsinline: 1,
+                    fs: 1,
+                    enablejsapi: 1
+                };
+                if (parsed.start > 0) playerVars.start = parsed.start;
+                if (parsed.end !== null) playerVars.end = parsed.end;
+                if (window.location.protocol.startsWith('http')) {
+                    playerVars.origin = window.location.origin;
+                }
+
+                activePlayers[pKey].player = new YT.Player('yt-mount-' + pKey, {
+                    host: parsed.host,
+                    videoId: parsed.videoId,
+                    playerVars: playerVars,
+                    events: {
+                        onReady: (e) => {
+                            const meta = activePlayers[pKey];
+                            if (!meta) return;
+                            meta.ready = true;
+                            updateCreatorLabel(pKey);
+                            if (meta.isSlow) e.target.setPlaybackRate(0.5);
+                            if (meta.pendingPlay) {
+                                meta.pendingPlay = false;
+                                meta.lastSeekAt = Date.now();
+                                meta.endTriggeredOnce = false;
+                                e.target.seekTo(meta.start, true);
+                                e.target.playVideo();
+                            }
+                        },
+                        onStateChange: (e) => {
+                            const meta = activePlayers[pKey];
+                            if (!meta || !window.YT) return;
+                            if (e.data === YT.PlayerState.CUED) {
+                                updateCreatorLabel(pKey);
+                            } else if (e.data === YT.PlayerState.PLAYING) {
+                                pauseOtherPlayers(pKey);
+                                updateCreatorLabel(pKey);
+                                const targetRate = meta.isSlow ? 0.5 : 1;
+                                try {
+                                    if (e.target.getPlaybackRate() !== targetRate) {
+                                        e.target.setPlaybackRate(targetRate);
+                                    }
+                                } catch (err) {}
+                                if (meta.end !== null) startEndWatcher(pKey);
+                            } else if (e.data === YT.PlayerState.PAUSED) {
+                                stopEndWatcher(pKey);
+                            } else if (e.data === YT.PlayerState.ENDED) {
+                                stopEndWatcher(pKey);
+                                if (meta.isLoop) {
+                                    meta.lastSeekAt = Date.now();
+                                    meta.endTriggeredOnce = false;
+                                    e.target.seekTo(meta.start, true);
+                                    e.target.playVideo();
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        function replayVideo(pKey) {
+            const meta = activePlayers[pKey];
+            if (!meta) return;
+            meta.endTriggeredOnce = false;
+            meta.lastSeekAt = Date.now();
+
+            if (!meta.ready || !meta.player) {
+                meta.pendingPlay = true;
+                return;
+            }
+            meta.player.seekTo(meta.start, true);
+            meta.player.setPlaybackRate(meta.isSlow ? 0.5 : 1);
+            meta.player.playVideo();
+        }
+
+        function toggleSlow(pKey) {
+            const meta = activePlayers[pKey];
+            if (!meta) return;
+            meta.isSlow = !meta.isSlow;
+
+            const btn = document.getElementById('slow-' + pKey);
+            if (btn) btn.classList.toggle('active', meta.isSlow);
+
+            if (!meta.ready || !meta.player) {
+                if (meta.isSlow) meta.pendingPlay = true;
+                return;
+            }
+            meta.player.setPlaybackRate(meta.isSlow ? 0.5 : 1);
+            if (meta.isSlow) {
+                const state = window.YT ? meta.player.getPlayerState() : -1;
+                if (state !== YT.PlayerState.PLAYING) {
+                    meta.endTriggeredOnce = false;
+                    meta.lastSeekAt = Date.now();
+                    meta.player.seekTo(meta.start, true);
+                    meta.player.playVideo();
+                }
+            }
+        }
+
+        function toggleLoop(pKey) {
+            const meta = activePlayers[pKey];
+            if (!meta) return;
+            meta.isLoop = !meta.isLoop;
+
+            const btn = document.getElementById('loop-' + pKey);
+            if (btn) btn.classList.toggle('active', meta.isLoop);
+
+            if (!meta.ready || !meta.player) {
+                if (meta.isLoop) meta.pendingPlay = true;
+                return;
+            }
+            if (meta.isLoop) {
+                meta.endTriggeredOnce = false;
+                if (meta.end !== null) startEndWatcher(pKey);
+                const state = window.YT ? meta.player.getPlayerState() : -1;
+                if (state !== YT.PlayerState.PLAYING) {
+                    meta.lastSeekAt = Date.now();
+                    meta.player.seekTo(meta.start, true);
+                    meta.player.playVideo();
+                }
+            }
+        }
+
+        // === DATA & CACHE CSV (STALE-WHILE-REVALIDATE) ===
+        const CSV_CACHE_KEY = 'bisindo_csv_cache_v1';
+        const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSx8Kb-ezyZdVw46ruREAydDcWtquytEFrWomKc9zdMgOG0dGbElZz8NmVDMGpvgSJmY9fSDV18LVty/pub?output=csv';
+
         let dictionaryData = [];
         let currentShareWord = '';
         let currentYoutubeUrl = '';
         let isSearchView = false;
-        const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSx8Kb-ezyZdVw46ruREAydDcWtquytEFrWomKc9zdMgOG0dGbElZz8NmVDMGpvgSJmY9fSDV18LVty/pub?output=csv';
+        let openCardState = null;
+        let searchDebounceTimer = null;
+        let initialSharedWordHandled = false;
+        let cachedRawRows = null;
 
-        // Proses Data Google Sheets
-        Papa.parse(sheetCsvUrl, {
-            download: true,
-            header: false,
-            skipEmptyLines: true,
-            complete: function(results) {
-                try {
-                    dictionaryData = results.data
-                        .filter(row => row && row.length > 0 && row[0] && row[0].trim() !== "")
-                        .map(row => {
-                            return {
-                                word: row[0].trim(),
-                                rawHtml: (row.length > 1 && row[1]) ? row[1].trim() : ""
-                            };
-                        });
-                    
-                    const countEl = document.getElementById('totalWordCount');
-                    if (countEl) countEl.innerText = dictionaryData.length;
-
-                    setupWordOfTheDay();
-                    
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const sharedWord = urlParams.get('kata');
-                    if (sharedWord) {
-                        document.getElementById('searchInput').value = sharedWord;
-                        switchToSearchView();
-                        handleSearchInput();
-                    }
-                } catch (e) {
-                    document.getElementById('dailyIsyaratContainer').innerHTML = '<p class="status-msg">Gagal memproses data kamus.</p>';
+        function readCsvCache() {
+            try {
+                const raw = localStorage.getItem(CSV_CACHE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+                    return parsed.rows;
                 }
-            },
-            error: function() {
-                document.getElementById('dailyIsyaratContainer').innerHTML = '<p class="status-msg">Gagal mengunduh data dari Google Sheets.</p>';
+            } catch (e) {}
+            return null;
+        }
+
+        function writeCsvCache(rows) {
+            try {
+                localStorage.setItem(CSV_CACHE_KEY, JSON.stringify({
+                    ts: Date.now(),
+                    rows: rows
+                }));
+            } catch (e) {}
+        }
+
+        function applySheetData(rows, isFromCache) {
+            dictionaryData = rows
+                .filter(row => row && row.length > 0 && row[0] && row[0].trim() !== "")
+                .map(row => ({
+                    word: row[0].trim(),
+                    rawHtml: (row.length > 1 && row[1]) ? row[1].trim() : "",
+                    category: (row.length > 2 && row[2]) ? row[2].trim() : ""
+                }));
+
+            const countEl = document.getElementById('totalWordCount');
+            if (countEl) countEl.innerText = dictionaryData.length;
+
+            // Jangan mereset tampilan jika pengguna sedang membuka video/kartu
+            if (!openCardState) {
+                setupWordOfTheDay();
             }
-        });
+
+            if (!initialSharedWordHandled) {
+                initialSharedWordHandled = true;
+                const urlParams = new URLSearchParams(window.location.search);
+                const sharedWord = urlParams.get('kata');
+                if (sharedWord) {
+                    document.getElementById('searchInput').value = sharedWord;
+                    switchToSearchView();
+                    handleSearchInput();
+                }
+            } else if (!isFromCache && isSearchView && !openCardState && document.getElementById('searchInput').value.trim()) {
+                handleSearchInput();
+            }
+        }
+
+        function loadCsvData() {
+            cachedRawRows = readCsvCache();
+            if (cachedRawRows) {
+                applySheetData(cachedRawRows, true);
+            }
+
+            Papa.parse(sheetCsvUrl, {
+                download: true,
+                header: false,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    try {
+                        if (!results || !Array.isArray(results.data) || results.data.length === 0) return;
+                        const prevLen = cachedRawRows ? cachedRawRows.length : 0;
+                        const changed = !cachedRawRows || prevLen !== results.data.length ||
+                            JSON.stringify(cachedRawRows) !== JSON.stringify(results.data);
+                        writeCsvCache(results.data);
+                        cachedRawRows = results.data;
+                        if (changed) {
+                            applySheetData(results.data, false);
+                        }
+                    } catch (e) {
+                        if (!cachedRawRows) {
+                            document.getElementById('dailyIsyaratContainer').innerHTML = '<p class="status-msg">Gagal memproses data kamus.</p>';
+                        }
+                    }
+                },
+                error: function() {
+                    if (!cachedRawRows) {
+                        document.getElementById('dailyIsyaratContainer').innerHTML = '<p class="status-msg">Gagal mengunduh data dari Google Sheets.</p>';
+                    }
+                }
+            });
+        }
+
+        loadCsvData();
 
         function setupWordOfTheDay() {
             if (!dictionaryData || dictionaryData.length === 0) return;
@@ -772,6 +1194,7 @@
 
         function switchToSearchView() {
             if (!isSearchView) {
+                closeActiveCard();
                 isSearchView = true;
                 document.getElementById('homeView').style.display = 'none';
                 document.getElementById('searchView').style.display = 'block';
@@ -780,6 +1203,7 @@
         }
 
         function switchToHomeView() {
+            closeActiveCard();
             isSearchView = false;
             document.getElementById('searchInput').value = '';
             document.getElementById('homeView').style.display = 'block';
@@ -788,22 +1212,24 @@
             document.getElementById('resultsDiv').innerHTML = '<p class="status-msg">Ketik kata untuk mulai mencari...</p>';
         }
 
+        // Filter Kalimat langsung dari Kolom C ("contoh kalimat")
         function showContohKalimat() {
             switchToSearchView();
+            closeActiveCard();
             document.getElementById('searchInput').value = '';
             
             const resultsDiv = document.getElementById('resultsDiv');
             resultsDiv.innerHTML = '<div class="section-title" style="margin-top:0; margin-bottom:16px;">Kumpulan Contoh Kalimat</div>';
 
             let filtered = dictionaryData.filter(item => {
-                const text = item.word.trim();
-                return text.includes('?') || text.includes('.') || text.split(/\s+/).length > 2;
+                const cat = (item.category || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                return cat.includes('contoh kalimat');
             });
 
             filtered.sort((a, b) => a.word.localeCompare(b.word));
 
             if (filtered.length === 0) {
-                resultsDiv.innerHTML += '<p class="status-msg">Belum ada contoh kalimat yang ditemukan.</p>';
+                resultsDiv.innerHTML += '<p class="status-msg">Belum ada isyarat berkategori "contoh kalimat" yang ditemukan.</p>';
                 return;
             }
 
@@ -812,90 +1238,201 @@
             });
         }
 
+        // === PENCARIAN RAMAH TYPO (DEBOUNCE + LEVENSHTEIN) ===
+        function debouncedSearch() {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(handleSearchInput, 180);
+        }
+
+        function normalizeText(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/[?!.,;:"'()[\]{}]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function levenshtein(a, b) {
+            const m = a.length, n = b.length;
+            if (m === 0) return n;
+            if (n === 0) return m;
+            if (Math.abs(m - n) > 3) return Math.abs(m - n);
+
+            let prev = new Array(n + 1);
+            let curr = new Array(n + 1);
+            for (let j = 0; j <= n; j++) prev[j] = j;
+
+            for (let i = 1; i <= m; i++) {
+                curr[0] = i;
+                for (let j = 1; j <= n; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+                }
+                const tmp = prev; prev = curr; curr = tmp;
+            }
+            return prev[n];
+        }
+
+        function getMaxTypoDistance(len) {
+            if (len <= 2) return 0;
+            if (len <= 4) return 1;
+            if (len <= 7) return 2;
+            return 3;
+        }
+
+        function fuzzyDistanceForItem(itemNorm, itemCompact, queryNorm, queryCompact) {
+            const maxDist = getMaxTypoDistance(queryCompact.length);
+            if (maxDist === 0) return Infinity;
+
+            let best = levenshtein(itemCompact, queryCompact);
+            const tokens = itemNorm.split(' ');
+            for (let i = 0; i < tokens.length; i++) {
+                if (tokens[i].length >= 2) {
+                    const d = levenshtein(tokens[i], queryCompact);
+                    if (d < best) best = d;
+                }
+            }
+            if (tokens.length > 1 && queryNorm.includes(' ')) {
+                const dFull = levenshtein(itemNorm, queryNorm);
+                if (dFull < best) best = dFull;
+            }
+            return best <= maxDist ? best : Infinity;
+        }
+
         function handleSearchInput() {
-            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            closeActiveCard();
+            const rawQuery = document.getElementById('searchInput').value;
+            const queryNorm = normalizeText(rawQuery);
+            const queryCompact = queryNorm.replace(/\s+/g, '');
             const resultsDiv = document.getElementById('resultsDiv');
             resultsDiv.innerHTML = '';
 
-            if (!query) {
+            if (!queryNorm) {
                 resultsDiv.innerHTML = '<p class="status-msg">Ketik kata untuk mulai mencari...</p>';
                 return;
             }
 
-            let filtered = dictionaryData.filter(item => item.word.toLowerCase().includes(query));
+            const directMatches = [];
+            const fuzzyMatches = [];
 
-            if (filtered.length === 0) {
+            dictionaryData.forEach(item => {
+                const itemNorm = normalizeText(item.word);
+                const itemCompact = itemNorm.replace(/\s+/g, '');
+
+                if (itemNorm.includes(queryNorm) || (queryCompact.length >= 3 && itemCompact.includes(queryCompact))) {
+                    directMatches.push({ item, itemNorm });
+                } else {
+                    const dist = fuzzyDistanceForItem(itemNorm, itemCompact, queryNorm, queryCompact);
+                    if (dist !== Infinity) {
+                        fuzzyMatches.push({ item, itemNorm, dist });
+                    }
+                }
+            });
+
+            if (directMatches.length === 0 && fuzzyMatches.length === 0) {
                 resultsDiv.innerHTML = '<p class="status-msg">Kosakata atau kalimat tidak ditemukan.</p>';
                 return;
             }
 
-            filtered.sort((a, b) => {
-                const wordA = a.word.toLowerCase();
-                const wordB = b.word.toLowerCase();
-                
-                if (wordA === query) return -1;
-                if (wordB === query) return 1;
-                
-                const startsA = wordA.startsWith(query + " ");
-                const startsB = wordB.startsWith(query + " ");
+            directMatches.sort((a, b) => {
+                if (a.itemNorm === queryNorm) return -1;
+                if (b.itemNorm === queryNorm) return 1;
+                const startsA = a.itemNorm.startsWith(queryNorm + ' ');
+                const startsB = b.itemNorm.startsWith(queryNorm + ' ');
                 if (startsA && !startsB) return -1;
                 if (!startsA && startsB) return 1;
-                
-                const startsPrefixA = wordA.startsWith(query);
-                const startsPrefixB = wordB.startsWith(query);
-                if (startsPrefixA && !startsPrefixB) return -1;
-                if (!startsPrefixA && startsPrefixB) return 1;
-                
-                return wordA.localeCompare(wordB);
+                const prefA = a.itemNorm.startsWith(queryNorm);
+                const prefB = b.itemNorm.startsWith(queryNorm);
+                if (prefA && !prefB) return -1;
+                if (!prefA && prefB) return 1;
+                return a.itemNorm.localeCompare(b.itemNorm);
+            });
+
+            fuzzyMatches.sort((a, b) => {
+                if (a.dist !== b.dist) return a.dist - b.dist;
+                return a.itemNorm.localeCompare(b.itemNorm);
             });
 
             const maxDisplay = 25;
-            filtered.slice(0, maxDisplay).forEach(item => {
-                resultsDiv.appendChild(createCardNode(item));
+            const shownDirect = directMatches.slice(0, maxDisplay);
+            shownDirect.forEach(entry => {
+                resultsDiv.appendChild(createCardNode(entry.item));
             });
 
-            if (filtered.length > maxDisplay) {
+            const remainingSlots = Math.max(0, maxDisplay - shownDirect.length);
+            if (fuzzyMatches.length > 0 && (shownDirect.length === 0 || remainingSlots > 0)) {
+                const label = document.createElement('div');
+                label.className = 'fuzzy-label';
+                label.innerText = shownDirect.length === 0
+                    ? `Menampilkan hasil yang mendekati untuk "${rawQuery.trim()}"`
+                    : 'Hasil mendekati lainnya';
+                resultsDiv.appendChild(label);
+
+                const fuzzyLimit = shownDirect.length === 0 ? maxDisplay : Math.min(remainingSlots, 8);
+                fuzzyMatches.slice(0, fuzzyLimit).forEach(entry => {
+                    resultsDiv.appendChild(createCardNode(entry.item));
+                });
+            }
+
+            if (directMatches.length > maxDisplay) {
                 const moreMsg = document.createElement('p');
                 moreMsg.className = 'status-msg';
-                moreMsg.innerText = `Menampilkan ${maxDisplay} dari ${filtered.length} hasil.`;
+                moreMsg.innerText = `Menampilkan ${maxDisplay} dari ${directMatches.length} hasil.`;
                 resultsDiv.appendChild(moreMsg);
             }
         }
 
-        function buildStandardYoutubeSrc(rawSrc, opts = {}) {
-            if (!rawSrc) return '';
-            try {
-                const url = new URL(rawSrc, window.location.origin);
-                url.searchParams.delete('controls');
-                url.searchParams.set('rel', '0');
-                url.searchParams.set('playsinline', '1');
-                url.searchParams.set('fs', '1');
-                url.searchParams.set('enablejsapi', '1');
-                if (opts.start !== undefined && opts.start !== null) {
-                    url.searchParams.set('start', String(opts.start));
+        // === PARSING YOUTUBE (START & END) ===
+        function parseYoutubeData(iframeSrc) {
+            let videoId = null;
+            let start = 0;
+            let end = null;
+            let host = 'https://www.youtube.com';
+
+            if (iframeSrc) {
+                if (iframeSrc.includes('youtube-nocookie.com')) {
+                    host = 'https://www.youtube-nocookie.com';
                 }
-                if (opts.autoplay) {
-                    url.searchParams.set('autoplay', '1');
-                } else {
-                    url.searchParams.delete('autoplay');
+                const vMatch = iframeSrc.match(/embed\/([a-zA-Z0-9_-]{6,})/);
+                if (vMatch) videoId = vMatch[1];
+
+                try {
+                    const u = new URL(iframeSrc, window.location.origin);
+                    const sRaw = u.searchParams.get('start');
+                    const eRaw = u.searchParams.get('end');
+                    if (sRaw !== null && !isNaN(parseFloat(sRaw))) {
+                        start = Math.max(0, Math.floor(parseFloat(sRaw)));
+                    }
+                    if (eRaw !== null && !isNaN(parseFloat(eRaw))) {
+                        const eVal = Math.floor(parseFloat(eRaw));
+                        if (eVal > start) end = eVal;
+                    }
+                } catch (e) {
+                    const sMatch = iframeSrc.match(/[?&]start=(\d+)/);
+                    if (sMatch) start = parseInt(sMatch[1], 10);
+                    const eMatch = iframeSrc.match(/[?&]end=(\d+)/);
+                    if (eMatch) {
+                        const eVal = parseInt(eMatch[1], 10);
+                        if (eVal > start) end = eVal;
+                    }
                 }
-                return url.toString();
-            } catch (e) {
-                return rawSrc;
             }
+
+            let watchUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : (iframeSrc || '');
+            if (videoId && start > 0) watchUrl += `&t=${start}s`;
+            return { videoId, start, end, host, watchUrl };
         }
 
-        function parseYoutubeData(iframeSrc) {
-            let videoId = null, seconds = 0;
-            if (iframeSrc) {
-                let vMatch = iframeSrc.match(/embed\/([a-zA-Z0-9_-]+)/);
-                if (vMatch) videoId = vMatch[1];
-                let startMatch = iframeSrc.match(/[?&]start=(\d+)/);
-                if (startMatch) seconds = parseInt(startMatch[1]);
+        // === KARTU & AUTO-TUTUP KARTU SEBELUMNYA ===
+        function closeActiveCard() {
+            if (isAnyFullscreenActive()) exitVideoFullscreen();
+            destroyAllPlayers();
+            if (openCardState) {
+                openCardState.body.style.display = 'none';
+                openCardState.headerBtn.classList.remove('active');
+                openCardState.body.innerHTML = '';
+                openCardState = null;
             }
-            let watchUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : iframeSrc;
-            if (videoId && seconds > 0) watchUrl += `&t=${seconds}s`;
-            return { videoId, seconds, watchUrl };
         }
 
         function createCardNode(item) {
@@ -910,15 +1447,15 @@
             body.className = 'card-body';
 
             headerBtn.onclick = function() {
-                if (body.style.display === 'block') {
-                    body.style.display = 'none';
-                    headerBtn.classList.remove('active');
-                    body.innerHTML = '';
-                } else {
-                    body.style.display = 'block';
-                    headerBtn.classList.add('active');
-                    renderCardVideos(body, item);
+                if (openCardState && openCardState.body === body) {
+                    closeActiveCard();
+                    return;
                 }
+                closeActiveCard();
+                body.style.display = 'block';
+                headerBtn.classList.add('active');
+                openCardState = { card, headerBtn, body };
+                renderCardVideos(body, item);
             };
 
             card.appendChild(headerBtn);
@@ -936,67 +1473,87 @@
                 return;
             }
 
+            const ytToMount = [];
             let html = '';
+
             for (let i = 0; i < iframes.length; i++) {
-                let rawSrc = iframes[i].getAttribute('src') || '';
-                let stdSrc = buildStandardYoutubeSrc(rawSrc);
-                iframes[i].setAttribute('src', stdSrc);
-                iframes[i].setAttribute('allowfullscreen', '');
+                const rawSrc = iframes[i].getAttribute('src') || '';
+                const parsed = parseYoutubeData(rawSrc);
+                const label = iframes.length > 1 ? `ISYARAT ${i + 1}` : 'ISYARAT';
+                const timeFormatted = formatSeconds(parsed.start);
+                const pKey = 'k' + (++playerSeq);
 
-                let label = iframes.length > 1 ? `ISYARAT ${i + 1}` : 'ISYARAT';
-                let parsed = parseYoutubeData(stdSrc);
-                let timeFormatted = formatSeconds(parsed.seconds);
-
-                html += `
-                    <div class="video-item">
-                        <div class="video-label">${label}</div>
-                        <div class="fullscreen-stage">
-                            <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
-                            <div class="iframe-container">
-                                ${iframes[i].outerHTML}
+                if (parsed.videoId) {
+                    ytToMount.push({ pKey, parsed });
+                    html += `
+                        <div class="video-item">
+                            <div class="video-header-row">
+                                <span class="video-label">${label}</span>
+                                <span class="creator-badge" id="creator-${pKey}"></span>
+                            </div>
+                            <div class="fullscreen-stage">
+                                <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
+                                <div class="iframe-container">
+                                    <div id="yt-mount-${pKey}"></div>
+                                </div>
+                            </div>
+                            <div class="action-controls">
+                                <div class="action-row-primary">
+                                    <button type="button" class="action-btn" onclick="replayVideo('${pKey}')" title="Putar Ulang">
+                                        <span class="btn-ico">🔄</span>
+                                        <span>${timeFormatted}</span>
+                                    </button>
+                                    <button type="button" class="action-btn" id="slow-${pKey}" onclick="toggleSlow('${pKey}')" title="Kecepatan Lambat 0.5x">
+                                        <span class="btn-ico">🐢</span>
+                                        <span>Lambat</span>
+                                    </button>
+                                    <button type="button" class="action-btn" id="loop-${pKey}" onclick="toggleLoop('${pKey}')" title="Ulangi Terus">
+                                        <span class="btn-ico">🔁</span>
+                                        <span>Loop</span>
+                                    </button>
+                                    <button type="button" class="action-btn" onclick="toggleFullscreen(this.closest('.video-item'))" title="Tonton Layar Penuh">
+                                        <span class="btn-ico">⛶</span>
+                                        <span>Penuh</span>
+                                    </button>
+                                </div>
+                                <div class="action-row-secondary">
+                                    <button type="button" class="action-btn" onclick="openShareModal('${escapeJs(item.word)}', '${escapeJs(parsed.watchUrl)}')">
+                                        🔗 Salin
+                                    </button>
+                                    <a class="action-btn" href="${escapeHtml(parsed.watchUrl)}" target="_blank" rel="noopener">
+                                        ▶ YouTube
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                        <div class="action-buttons">
-                            <button class="action-btn" onclick="let videoItem = this.closest('.video-item'); toggleFullscreen(videoItem);" title="Tonton Layar Penuh">
-                                ⛶ Layar Penuh
-                            </button>
-                            <button class="action-btn" onclick="let videoItem = this.closest('.video-item'); replayVideo(videoItem, ${parsed.seconds}, 0.5);" title="Putar Lambat 0.5x">
-                                🐢 Lambat
-                            </button>
-                            <button class="action-btn" onclick="let videoItem = this.closest('.video-item'); replayVideo(videoItem, ${parsed.seconds}, 1);" title="Putar Normal">
-                                🔄 ${timeFormatted}
-                            </button>
-                            <button class="action-btn" onclick="openShareModal('${escapeJs(item.word)}', '${escapeJs(parsed.watchUrl)}')">
-                                🔗 Salin
-                            </button>
-                            <a class="action-btn" href="${parsed.watchUrl}" target="_blank" rel="noopener">
-                                ▶ YouTube
-                            </a>
+                    `;
+                } else {
+                    // Fallback jika bukan iframe YouTube standar
+                    iframes[i].setAttribute('allowfullscreen', '');
+                    html += `
+                        <div class="video-item">
+                            <div class="video-header-row">
+                                <span class="video-label">${label}</span>
+                            </div>
+                            <div class="fullscreen-stage">
+                                <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
+                                <div class="iframe-container">
+                                    ${iframes[i].outerHTML}
+                                </div>
+                            </div>
+                            <div class="action-controls">
+                                <div class="action-row-secondary">
+                                    <button type="button" class="action-btn" onclick="toggleFullscreen(this.closest('.video-item'))">⛶ Penuh</button>
+                                    <button type="button" class="action-btn" onclick="openShareModal('${escapeJs(item.word)}', '${escapeJs(rawSrc)}')">🔗 Salin</button>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                `;
+                    `;
+                }
             }
+
             bodyContainer.innerHTML = html;
-        }
-
-        function replayVideo(videoItem, seconds, speed = 1) {
-            if (!videoItem) return;
-            const iframeElement = videoItem.querySelector('iframe');
-            if (!iframeElement) return;
-
-            iframeElement.src = buildStandardYoutubeSrc(iframeElement.src, { start: seconds, autoplay: true });
-
-            if (speed !== 1) {
-                setTimeout(() => {
-                    if (iframeElement.contentWindow) {
-                        iframeElement.contentWindow.postMessage(JSON.stringify({
-                            event: 'command',
-                            func: 'setPlaybackRate',
-                            args: [speed]
-                        }), '*');
-                    }
-                }, 1500); 
-            }
+            ytToMount.forEach(entry => mountYoutubePlayer(entry.pKey, entry.parsed));
         }
 
         function openShareModal(word, youtubeUrl) {
@@ -1029,8 +1586,8 @@
         }
 
         function formatSeconds(totalSeconds) {
-            let mins = Math.floor(totalSeconds / 60);
-            let secs = totalSeconds % 60;
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
             return (mins < 10 ? '0' + mins : mins) + ':' + (secs < 10 ? '0' + secs : secs);
         }
 
@@ -1041,8 +1598,12 @@
             setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
         }
 
-        function escapeHtml(str) { return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
-        function escapeJs(str) { return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"'); }
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
     </script>
 
 </body>
