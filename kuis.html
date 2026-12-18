@@ -9,7 +9,24 @@
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1a1a1a">
+    <meta name="theme-color" content="#f8f9fa">
+
+    <!-- Terapkan Tema Lebih Awal (Mencegah Kedip) -->
+    <script>
+      (function() {
+        const THEME_KEY = 'bisindo_theme_v1';
+        let mode = 'auto';
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'light' || saved === 'dark' || saved === 'auto') mode = saved;
+        } catch (e) {}
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolved = mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode;
+        document.documentElement.setAttribute('data-theme', resolved);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121212' : '#f8f9fa');
+      })();
+    </script>
     
     <style>
         :root {
@@ -26,6 +43,7 @@
             --accent-red: #e74c3c;
             --accent-blue: #3498db;
             --accent-blue-soft: rgba(52, 152, 219, 0.14);
+            --star-color: #e09f00;
         }
 
         [data-theme="dark"] {
@@ -40,6 +58,7 @@
             --subtext-color: #aaaaaa;
             --accent-blue: #5dade2;
             --accent-blue-soft: rgba(93, 173, 226, 0.18);
+            --star-color: #f4c430;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,9 +90,50 @@
         .reset-btn { background: none; border: none; color: var(--accent-red); font-size: 11px; font-weight: 700; cursor: pointer; text-transform: uppercase; padding: 4px; display: inline-flex; align-items: center; gap: 4px; }
         .reset-btn:hover { text-decoration: underline; }
 
-        /* Video Container, Fullscreen Stage & Kotak Penutup */
+        /* Video Container, Meta Row, Fullscreen Stage & Kotak Penutup */
         .video-item { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-        .creator-row { text-align: left; font-size: 12px; font-weight: 600; color: var(--subtext-color); display: none; padding-left: 2px; }
+        .video-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 28px;
+        }
+        .creator-row {
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--subtext-color);
+            visibility: hidden;
+            padding-left: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .bookmark-pill {
+            margin-left: auto;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: var(--btn-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--subtext-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bookmark-pill:hover { background-color: var(--btn-hover); color: var(--text-color); }
+        .bookmark-pill.saved {
+            color: var(--star-color);
+            border-color: rgba(241, 196, 15, 0.55);
+            background-color: rgba(241, 196, 15, 0.12);
+        }
+
         .fullscreen-stage {
             position: relative;
             width: 100%;
@@ -244,7 +304,10 @@
                 
                 <!-- Video Section -->
                 <div class="video-item" id="videoSection">
-                    <div class="creator-row" id="quizCreatorLabel"></div>
+                    <div class="video-meta-row">
+                        <div class="creator-row" id="quizCreatorLabel"></div>
+                        <button type="button" class="bookmark-pill" id="quizBookmarkBtn" onclick="toggleCurrentQuizBookmark()">☆ Simpan</button>
+                    </div>
                     <div class="fullscreen-stage" id="quizFullscreenStage">
                         <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
                         <div class="iframe-wrapper" id="videoContainer"></div>
@@ -261,15 +324,74 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <script>
-        // Tema Sistem
-        function initTheme() {
+        const THEME_KEY = 'bisindo_theme_v1';
+        const BOOKMARK_KEY = 'bisindo_bookmarks_v1';
+
+        // === TEMA MANUAL + SISTEM ===
+        function getThemePreference() {
+            try {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved === 'light' || saved === 'dark' || saved === 'auto') return saved;
+            } catch (e) {}
+            return 'auto';
+        }
+
+        function applyTheme(mode) {
+            const pref = (mode === 'light' || mode === 'dark' || mode === 'auto') ? mode : 'auto';
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-                document.body.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            const resolved = pref === 'auto' ? (prefersDark ? 'dark' : 'light') : pref;
+            document.documentElement.setAttribute('data-theme', resolved);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121212' : '#f8f9fa');
+        }
+
+        function initTheme() {
+            applyTheme(getThemePreference());
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if (getThemePreference() === 'auto') applyTheme('auto');
+                });
+            }
+            window.addEventListener('storage', (e) => {
+                if (e.key === THEME_KEY) applyTheme(getThemePreference());
+                if (e.key === BOOKMARK_KEY) syncQuizBookmarkBtn();
             });
         }
         initTheme();
+
+        // === BOOKMARK HELPERS ===
+        function normalizeKey(str) {
+            return String(str || '').trim().toLowerCase();
+        }
+
+        function loadBookmarks() {
+            try {
+                const raw = localStorage.getItem(BOOKMARK_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed.filter(x => typeof x === 'string' && x.trim()) : [];
+            } catch (e) { return []; }
+        }
+
+        function syncQuizBookmarkBtn() {
+            const btn = document.getElementById('quizBookmarkBtn');
+            if (!btn || !currentItem) return;
+            const saved = loadBookmarks().some(w => normalizeKey(w) === normalizeKey(currentItem.word));
+            btn.classList.toggle('saved', saved);
+            btn.innerText = saved ? '★ Disimpan' : '☆ Simpan';
+        }
+
+        function toggleCurrentQuizBookmark() {
+            if (!currentItem || !currentItem.word) return;
+            const word = currentItem.word.trim();
+            const key = normalizeKey(word);
+            const list = loadBookmarks();
+            const idx = list.findIndex(w => normalizeKey(w) === key);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.unshift(word);
+            try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list)); } catch (e) {}
+            syncQuizBookmarkBtn();
+        }
 
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape' || event.keyCode === 27) {
@@ -413,7 +535,7 @@
                 const vData = activePlayer.player.getVideoData();
                 if (vData && vData.author) {
                     el.innerText = '🎥 ' + vData.author;
-                    el.style.display = 'block';
+                    el.style.visibility = 'visible';
                 }
             } catch (e) {}
         }
@@ -815,8 +937,9 @@
             document.getElementById('progressPercentText').innerText = `${percent}%`;
 
             const creatorLabel = document.getElementById('quizCreatorLabel');
-            creatorLabel.style.display = 'none';
+            creatorLabel.style.visibility = 'hidden';
             creatorLabel.innerText = '';
+            syncQuizBookmarkBtn();
 
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = currentItem.rawHtml;
@@ -915,7 +1038,6 @@
                 btnElement.classList.add('correct');
                 btnElement.innerHTML += '<span>✅</span>';
 
-                // Buka penutup teks secara halus saat jawaban benar
                 document.querySelectorAll('#videoContainer .cover-overlay').forEach(el => el.classList.add('revealed'));
                 
                 const allBtns = document.querySelectorAll('.option-btn');
