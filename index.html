@@ -18,9 +18,26 @@
     
     <!-- PWA Manifest & Ikon -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1a1a1a">
+    <meta name="theme-color" content="#f8f9fa">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
+
+    <!-- Terapkan Tema Lebih Awal (Mencegah Kedip) -->
+    <script>
+      (function() {
+        const THEME_KEY = 'bisindo_theme_v1';
+        let mode = 'auto';
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'light' || saved === 'dark' || saved === 'auto') mode = saved;
+        } catch (e) {}
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolved = mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode;
+        document.documentElement.setAttribute('data-theme', resolved);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121212' : '#f8f9fa');
+      })();
+    </script>
 
     <!-- Pustaka Lottie Web Player -->
     <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.3.0/dist/dotlottie-wc.js" type="module"></script>
@@ -49,6 +66,8 @@
             --subtext-color: #6c757d;
             --accent-blue: #3498db;
             --accent-blue-soft: rgba(52, 152, 219, 0.14);
+            --accent-red: #e74c3c;
+            --star-color: #e09f00;
         }
 
         [data-theme="dark"] {
@@ -63,6 +82,7 @@
             --subtext-color: #aaaaaa;
             --accent-blue: #5dade2;
             --accent-blue-soft: rgba(93, 173, 226, 0.18);
+            --star-color: #f4c430;
         }
 
         * {
@@ -162,17 +182,23 @@
             justify-content: center;
         }
 
-        /* Navigasi Kategori Kamus (3 Tombol Sejajar) */
+        /* Navigasi Kategori Kamus (2x2 di HP, 4 sejajar di layar lebar) */
         .main-nav-bar {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 10px;
+        }
+
+        @media (min-width: 560px) {
+            .main-nav-bar {
+                grid-template-columns: repeat(4, 1fr);
+            }
         }
 
         .nav-btn {
             background-color: var(--card-bg);
             border: 1.5px solid var(--border-color);
-            padding: 15px 8px;
+            padding: 14px 10px;
             font-size: 12px;
             font-weight: 700;
             color: var(--text-color);
@@ -186,7 +212,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 6px;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .nav-btn:hover {
@@ -194,7 +221,22 @@
             transform: translateY(-2px);
         }
 
-        /* Section Title */
+        .nav-count-pill {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background-color: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        /* Section Title & Header List */
         .section-title {
             text-align: center;
             font-size: 15px;
@@ -202,6 +244,39 @@
             color: var(--text-color);
             margin-top: 22px; 
             margin-bottom: 8px;
+        }
+
+        .results-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .results-header-row .section-title {
+            margin: 0;
+            text-align: left;
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .back-inline-btn {
+            background-color: var(--btn-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .back-inline-btn:hover {
+            background-color: var(--btn-hover);
         }
 
         .fuzzy-label {
@@ -224,33 +299,75 @@
             box-shadow: 0 2px 10px var(--shadow);
         }
 
+        .card-header-row {
+            display: flex;
+            align-items: stretch;
+        }
+
         .card-header-btn {
-            width: 100%;
+            flex: 1;
+            min-width: 0;
             background: none;
             border: none;
-            padding: 16px 20px;
+            padding: 16px 8px 16px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             cursor: pointer;
             color: var(--text-color);
             font-size: 18px;
             font-weight: 700;
             text-align: left;
             transition: background 0.2s;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .card-header-btn:hover {
             background-color: var(--btn-hover);
         }
 
+        .card-word-text {
+            overflow-wrap: anywhere;
+        }
+
         .arrow-icon {
-            font-size: 14px;
+            font-size: 13px;
+            flex-shrink: 0;
             transition: transform 0.3s;
         }
 
         .card-header-btn.active .arrow-icon {
             transform: rotate(180deg);
+        }
+
+        .card-bookmark-btn {
+            flex-shrink: 0;
+            width: 50px;
+            background: none;
+            border: none;
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--subtext-color);
+            transition: background 0.2s, color 0.2s, transform 0.15s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card-bookmark-btn:hover {
+            background-color: var(--btn-hover);
+        }
+
+        .card-bookmark-btn.saved {
+            color: var(--star-color);
+        }
+
+        .card-bookmark-btn:active {
+            transform: scale(0.84);
         }
 
         .card-body {
@@ -459,8 +576,9 @@
             text-align: center;
             color: var(--subtext-color);
             font-size: 15px;
-            padding: 30px 0;
+            padding: 30px 10px;
             font-style: italic;
+            line-height: 1.5;
         }
 
         /* Footer Kustom */
@@ -477,7 +595,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             margin-top: 18px;
             font-weight: 600;
             font-size: 13px;
@@ -488,19 +606,34 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 8px 14px;
+            padding: 9px 16px;
             background-color: var(--card-bg);
             border: 1.5px solid var(--border-color);
             border-radius: 14px;
             color: var(--text-color);
             text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
             box-shadow: 0 2px 6px var(--shadow);
-            transition: transform 0.2s;
+            transition: transform 0.2s, background 0.2s;
+            -webkit-tap-highlight-color: transparent;
         }
         
         .footer-badge:hover {
             transform: translateY(-2px);
             background-color: var(--btn-hover);
+        }
+
+        .footer-count-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            padding: 4px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--subtext-color);
         }
 
         /* Bilah 3 Tab Bawah */
@@ -557,7 +690,7 @@
             background-color: var(--accent-blue-soft);
         }
 
-        /* Modal */
+        /* Modal Umum & Pengaturan */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -576,9 +709,11 @@
             background-color: var(--card-bg);
             border: 1.5px solid var(--border-color);
             border-radius: 20px;
-            padding: 24px;
+            padding: 22px;
             width: 100%;
-            max-width: 340px;
+            max-width: 360px;
+            max-height: 90vh;
+            overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -589,36 +724,119 @@
         .modal-content h3 {
             font-size: 18px;
             color: var(--text-color);
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
 
         .modal-btn {
             background-color: var(--btn-bg);
             border: 1.5px solid var(--border-color);
             border-radius: 12px;
-            padding: 12px;
-            font-size: 14px;
+            padding: 11px 12px;
+            font-size: 13.5px;
             font-weight: 600;
             color: var(--text-color);
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
         }
 
         .modal-btn:hover {
             background-color: var(--btn-hover);
         }
 
+        .modal-btn.primary {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .modal-btn.primary:hover {
+            opacity: 0.92;
+            background-color: var(--accent-blue);
+        }
+
         .modal-btn.cancel {
             background-color: transparent;
             border-color: transparent;
-            color: #e74c3c;
-            margin-top: 4px;
+            color: var(--accent-red);
+            margin-top: 2px;
+        }
+
+        .settings-section {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .settings-section-title {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--subtext-color);
+        }
+
+        .settings-summary {
+            font-size: 12.5px;
+            color: var(--subtext-color);
+            line-height: 1.4;
+        }
+
+        .theme-segmented {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .theme-option-btn {
+            background-color: var(--btn-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .theme-option-btn.active {
+            border-color: var(--accent-blue);
+            background-color: var(--accent-blue-soft);
+            color: var(--accent-blue);
+        }
+
+        .settings-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .import-textarea {
+            width: 100%;
+            min-height: 76px;
+            resize: vertical;
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11.5px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            outline: none;
+        }
+
+        .import-textarea:focus {
+            border-color: var(--accent-blue);
         }
 
         /* Toast */
         #toast {
             visibility: hidden;
             min-width: 240px;
+            max-width: calc(100vw - 32px);
             background-color: #333333;
             color: #ffffff;
             text-align: center;
@@ -662,17 +880,21 @@
         <!-- Search Bar -->
         <div class="search-box">
             <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" placeholder="Cari isyarat..." onfocus="switchToSearchView()" oninput="debouncedSearch()">
+            <input type="text" id="searchInput" placeholder="Cari isyarat..." onfocus="handleSearchFocus()" oninput="debouncedSearch()">
             <button class="clear-btn" id="clearSearchBtn" onclick="switchToHomeView()">✕</button>
         </div>
 
         <!-- HALAMAN UTAMA -->
         <div id="homeView">
-            <!-- Navigasi Kamus (3 Tombol Sejajar) -->
+            <!-- Navigasi Kamus (2x2 di HP, 4 sejajar di layar lebar) -->
             <div class="main-nav-bar">
                 <a href="abjad.html" class="nav-btn">🔤 A-Z</a>
                 <a href="kategori.html" class="nav-btn">🏷️ Kategori</a>
-                <button class="nav-btn" onclick="showContohKalimat()">💬 Kalimat</button>
+                <button type="button" class="nav-btn" onclick="showContohKalimat()">💬 Kalimat</button>
+                <button type="button" class="nav-btn" onclick="showBookmarks()">
+                    <span>⭐ Tersimpan</span>
+                    <span class="nav-count-pill" id="bookmarkCountBadge">0</span>
+                </button>
             </div>
 
             <!-- Isyarat Hari Ini -->
@@ -686,19 +908,24 @@
                 <p style="margin-bottom: 6px; font-weight: 600; color: var(--text-color); font-size: 14px;">Tentang Kamus Ini</p>
                 <p style="line-height: 1.5;">Kamus Bisindo interaktif ini menyajikan video bahasa isyarat Indonesia dari YouTube yang dibuat dan dibagikan oleh teman-teman Tuli. Mari bersama-sama belajar dan merangkul aksesibilitas untuk semua.</p>
                 
-                <!-- Link Blog & Total Isyarat -->
+                <!-- Tombol Aksi Footer -->
                 <div class="footer-bottom-links">
                     <a href="https://kamus-bisindo.blogspot.com/" target="_blank" rel="noopener" class="footer-badge">
                         🌐 Blog
                     </a>
-                    <div class="footer-badge" style="cursor: default; pointer-events: none;">
-                        📚 <span id="totalWordCount">...</span> Isyarat Tersedia
-                    </div>
+                    <button type="button" class="footer-badge" onclick="openSettingsModal()">
+                        ⚙️ Pengaturan
+                    </button>
+                </div>
+
+                <!-- Info Total Isyarat (Statis) -->
+                <div class="footer-count-info">
+                    📚 <span id="totalWordCount">...</span> Isyarat Tersedia
                 </div>
             </div>
         </div>
 
-        <!-- TAMPILAN PENCARIAN -->
+        <!-- TAMPILAN PENCARIAN / KALIMAT / TERSIMPAN -->
         <div id="searchView" style="display: none;">
             <div id="resultsDiv">
                 <p class="status-msg">Ketik kata untuk mulai mencari...</p>
@@ -724,13 +951,48 @@
         </div>
     </nav>
 
-    <!-- Modal Dialog -->
+    <!-- Modal Salin Tautan -->
     <div id="shareModal" class="modal-backdrop" onclick="if(event.target===this) closeShareModal()">
         <div class="modal-content">
             <h3>Salin Tautan</h3>
-            <button class="modal-btn" onclick="copyKamusLink()">📋 Salin Link Halaman Kamus</button>
-            <button class="modal-btn" onclick="copyYoutubeLink()">▶ Salin Link Video YouTube</button>
-            <button class="modal-btn cancel" onclick="closeShareModal()">Batal</button>
+            <button type="button" class="modal-btn" onclick="copyKamusLink()">📋 Salin Link Halaman Kamus</button>
+            <button type="button" class="modal-btn" onclick="copyYoutubeLink()">▶ Salin Link Video YouTube</button>
+            <button type="button" class="modal-btn cancel" onclick="closeShareModal()">Batal</button>
+        </div>
+    </div>
+
+    <!-- Modal Pengaturan -->
+    <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+        <div class="modal-content">
+            <h3>⚙️ Pengaturan</h3>
+
+            <!-- Pengaturan Tema -->
+            <div class="settings-section">
+                <div class="settings-section-title">Tampilan</div>
+                <div class="theme-segmented" role="group" aria-label="Pilihan Tema">
+                    <button type="button" class="theme-option-btn" data-theme-choice="auto" onclick="setThemePreference('auto')">🌓 Sistem</button>
+                    <button type="button" class="theme-option-btn" data-theme-choice="light" onclick="setThemePreference('light')">☀️ Terang</button>
+                    <button type="button" class="theme-option-btn" data-theme-choice="dark" onclick="setThemePreference('dark')">🌙 Gelap</button>
+                </div>
+            </div>
+
+            <!-- Pengaturan Cadangkan / Pulihkan -->
+            <div class="settings-section">
+                <div class="settings-section-title">Progres & Isyarat Tersimpan</div>
+                <div class="settings-summary" id="settingsProgressSummary">Memuat ringkasan...</div>
+                <div class="settings-btn-row">
+                    <button type="button" class="modal-btn" onclick="copyBackupCode()">📋 Salin Kode</button>
+                    <button type="button" class="modal-btn" onclick="downloadBackupFile()">💾 Unduh File</button>
+                </div>
+                <textarea id="importDataInput" class="import-textarea" placeholder="Tempel kode cadangan (KB1:...) atau isi file JSON di sini untuk memulihkan progres..."></textarea>
+                <div class="settings-btn-row">
+                    <button type="button" class="modal-btn primary" onclick="restoreFromTextarea()">📥 Pulihkan</button>
+                    <button type="button" class="modal-btn" onclick="document.getElementById('importFileInput').click()">📂 Pilih File</button>
+                </div>
+                <input type="file" id="importFileInput" accept=".json,.txt,application/json,text/plain" style="display:none;" onchange="handleImportFile(event)">
+            </div>
+
+            <button type="button" class="modal-btn cancel" onclick="closeSettingsModal()">Tutup</button>
         </div>
     </div>
 
@@ -739,27 +1001,201 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <script>
-        // Inisialisasi Tema Default dari Sistem
-        function initTheme() {
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            applyTheme(prefersDark ? 'dark' : 'light');
+        // === KONSTANTA STORAGE ===
+        const THEME_KEY = 'bisindo_theme_v1';
+        const BOOKMARK_KEY = 'bisindo_bookmarks_v1';
+        const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
+        const CSV_CACHE_KEY = 'bisindo_csv_cache_v1';
+        const COURSE_KEY = 'bisindo_course_data_v2';
+        const QUIZ_STATE_KEY = 'bisindo_kuis_state';
+        const BACKUP_KEYS = [COURSE_KEY, QUIZ_STATE_KEY, BOOKMARK_KEY, THEME_KEY];
 
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-                applyTheme(e.matches ? 'dark' : 'light');
+        // === TEMA MANUAL + SISTEM ===
+        function getThemePreference() {
+            try {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved === 'light' || saved === 'dark' || saved === 'auto') return saved;
+            } catch (e) {}
+            return 'auto';
+        }
+
+        function applyTheme(mode) {
+            const pref = (mode === 'light' || mode === 'dark' || mode === 'auto') ? mode : 'auto';
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const resolved = pref === 'auto' ? (prefersDark ? 'dark' : 'light') : pref;
+            document.documentElement.setAttribute('data-theme', resolved);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121212' : '#f8f9fa');
+            updateThemeButtonsUI(pref);
+        }
+
+        function setThemePreference(pref) {
+            try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
+            applyTheme(pref);
+        }
+
+        function updateThemeButtonsUI(pref) {
+            document.querySelectorAll('.theme-option-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.themeChoice === pref);
             });
         }
 
-        function applyTheme(theme) {
-            document.body.setAttribute('data-theme', theme);
+        function initTheme() {
+            applyTheme(getThemePreference());
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if (getThemePreference() === 'auto') applyTheme('auto');
+                });
+            }
+            window.addEventListener('storage', (e) => {
+                if (e.key === THEME_KEY) applyTheme(getThemePreference());
+                if (e.key === BOOKMARK_KEY) {
+                    refreshAllBookmarkUI();
+                    if (currentListMode === 'bookmarks' && !openCardState) {
+                        showBookmarks(true);
+                    }
+                }
+            });
         }
 
         initTheme();
 
-        // Tombol ESC
+        // === BOOKMARK HELPERS ===
+        function normalizeKey(str) {
+            return String(str || '').trim().toLowerCase();
+        }
+
+        function loadBookmarks() {
+            try {
+                const raw = localStorage.getItem(BOOKMARK_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                const seen = new Set();
+                const out = [];
+                parsed.forEach(item => {
+                    if (typeof item !== 'string') return;
+                    const trimmed = item.trim();
+                    const key = normalizeKey(trimmed);
+                    if (!key || seen.has(key)) return;
+                    seen.add(key);
+                    out.push(trimmed);
+                });
+                return out;
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveBookmarks(list) {
+            try {
+                localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function isBookmarked(word) {
+            const target = normalizeKey(word);
+            if (!target) return false;
+            return loadBookmarks().some(w => normalizeKey(w) === target);
+        }
+
+        function getValidBookmarkCount() {
+            const saved = loadBookmarks();
+            if (!dictionaryData || dictionaryData.length === 0) return saved.length;
+            const dbSet = new Set(dictionaryData.map(item => normalizeKey(item.word)));
+            return saved.filter(w => dbSet.has(normalizeKey(w))).length;
+        }
+
+        function updateBookmarkBadge() {
+            const badge = document.getElementById('bookmarkCountBadge');
+            if (!badge) return;
+            const count = getValidBookmarkCount();
+            badge.innerText = count;
+            badge.style.display = count > 0 ? 'inline-flex' : 'none';
+        }
+
+        function syncAllBookmarkButtons(word) {
+            const target = normalizeKey(word);
+            const savedNow = isBookmarked(word);
+            document.querySelectorAll('.card-bookmark-btn').forEach(btn => {
+                if (normalizeKey(btn.dataset.word) === target) {
+                    btn.classList.toggle('saved', savedNow);
+                    btn.innerText = savedNow ? '★' : '☆';
+                    btn.setAttribute('aria-label', savedNow ? 'Hapus dari tersimpan' : 'Simpan isyarat');
+                    btn.title = savedNow ? 'Hapus dari tersimpan' : 'Simpan isyarat';
+                }
+            });
+            updateBookmarkBadge();
+        }
+
+        function refreshAllBookmarkUI() {
+            const savedSet = new Set(loadBookmarks().map(normalizeKey));
+            document.querySelectorAll('.card-bookmark-btn').forEach(btn => {
+                const isSaved = savedSet.has(normalizeKey(btn.dataset.word));
+                btn.classList.toggle('saved', isSaved);
+                btn.innerText = isSaved ? '★' : '☆';
+                btn.setAttribute('aria-label', isSaved ? 'Hapus dari tersimpan' : 'Simpan isyarat');
+                btn.title = isSaved ? 'Hapus dari tersimpan' : 'Simpan isyarat';
+            });
+            updateBookmarkBadge();
+        }
+
+        function toggleBookmark(word, cardEl) {
+            const trimmed = String(word || '').trim();
+            const key = normalizeKey(trimmed);
+            if (!key) return;
+
+            let list = loadBookmarks();
+            const idx = list.findIndex(w => normalizeKey(w) === key);
+            let added = false;
+
+            if (idx >= 0) {
+                list.splice(idx, 1);
+            } else {
+                list.unshift(trimmed); // Terbaru selalu di urutan paling atas
+                added = true;
+            }
+            saveBookmarks(list);
+            syncAllBookmarkButtons(trimmed);
+
+            if (added) {
+                showToast(`"${trimmed}" disimpan ⭐`);
+            } else {
+                showToast(`"${trimmed}" dihapus dari Tersimpan`);
+                if (currentListMode === 'bookmarks' && cardEl) {
+                    if (openCardState && openCardState.card === cardEl) {
+                        closeActiveCard();
+                    }
+                    cardEl.remove();
+                    const titleEl = document.getElementById('bookmarksViewTitle');
+                    const count = getValidBookmarkCount();
+                    if (titleEl) {
+                        titleEl.innerText = count > 0 ? `Isyarat Tersimpan (${count})` : 'Isyarat Tersimpan';
+                    }
+                    const resultsDiv = document.getElementById('resultsDiv');
+                    if (resultsDiv && !resultsDiv.querySelector('.word-card')) {
+                        const emptyMsg = document.createElement('p');
+                        emptyMsg.className = 'status-msg';
+                        emptyMsg.innerText = 'Belum ada isyarat yang disimpan. Ketuk ikon ☆ pada kartu isyarat untuk menyimpannya di sini.';
+                        resultsDiv.appendChild(emptyMsg);
+                    }
+                }
+            }
+        }
+
+        // === TOMBOL ESC ===
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape' || event.keyCode === 27) {
                 if (isAnyFullscreenActive()) {
                     exitVideoFullscreen();
+                    return;
+                }
+                if (document.getElementById('settingsModal').style.display === 'flex') {
+                    closeSettingsModal();
+                    return;
+                }
+                if (document.getElementById('shareModal').style.display === 'flex') {
+                    closeShareModal();
                     return;
                 }
                 closeActiveCard();
@@ -1080,13 +1516,13 @@
         }
 
         // === DATA & CACHE CSV (STALE-WHILE-REVALIDATE) ===
-        const CSV_CACHE_KEY = 'bisindo_csv_cache_v1';
         const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSx8Kb-ezyZdVw46ruREAydDcWtquytEFrWomKc9zdMgOG0dGbElZz8NmVDMGpvgSJmY9fSDV18LVty/pub?output=csv';
 
         let dictionaryData = [];
         let currentShareWord = '';
         let currentYoutubeUrl = '';
         let isSearchView = false;
+        let currentListMode = null; // null | 'search' | 'kalimat' | 'bookmarks'
         let openCardState = null;
         let searchDebounceTimer = null;
         let initialSharedWordHandled = false;
@@ -1125,7 +1561,9 @@
             const countEl = document.getElementById('totalWordCount');
             if (countEl) countEl.innerText = dictionaryData.length;
 
-            // Jangan mereset tampilan jika pengguna sedang membuka video/kartu
+            updateBookmarkBadge();
+
+            // Jangan mereset kartu jika pengguna sedang membuka video
             if (!openCardState) {
                 setupWordOfTheDay();
             }
@@ -1139,12 +1577,19 @@
                     switchToSearchView();
                     handleSearchInput();
                 }
-            } else if (!isFromCache && isSearchView && !openCardState && document.getElementById('searchInput').value.trim()) {
-                handleSearchInput();
+            } else if (!isFromCache && isSearchView && !openCardState) {
+                if (currentListMode === 'search' && document.getElementById('searchInput').value.trim()) {
+                    handleSearchInput();
+                } else if (currentListMode === 'bookmarks') {
+                    showBookmarks(true);
+                } else if (currentListMode === 'kalimat') {
+                    showContohKalimat(true);
+                }
             }
         }
 
         function loadCsvData() {
+            updateBookmarkBadge();
             cachedRawRows = readCsvCache();
             if (cachedRawRows) {
                 applySheetData(cachedRawRows, true);
@@ -1181,9 +1626,7 @@
 
         loadCsvData();
 
-        function setupWordOfTheDay() {
-const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
-
+        // === ISYARAT HARI INI (STABIL PER HARI LOKAL + HASH NAMA KATA) ===
         function getLocalDateKey() {
             const now = new Date();
             const y = now.getFullYear();
@@ -1227,11 +1670,11 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
             const dateKey = getLocalDateKey();
             let chosen = null;
 
-            // 1. Pakai kata yang sudah terkunci untuk hari ini jika masih ada di database
+            // 1. Gunakan kata yang sudah terkunci untuk hari ini jika masih ada di database
             try {
                 const saved = JSON.parse(localStorage.getItem(DAILY_WORD_KEY));
                 if (saved && saved.date === dateKey && saved.word) {
-                    chosen = dictionaryData.find(item => item.word === saved.word) || null;
+                    chosen = dictionaryData.find(item => normalizeKey(item.word) === normalizeKey(saved.word)) || null;
                 }
             } catch (e) {}
 
@@ -1258,6 +1701,16 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
             container.innerHTML = '';
             container.appendChild(createCardNode(chosen));
         }
+
+        // === NAVIGASI BERANDA / PENCARIAN / DAFTAR ===
+        function handleSearchFocus() {
+            if (!isSearchView || currentListMode === 'kalimat' || currentListMode === 'bookmarks') {
+                switchToSearchView();
+                currentListMode = 'search';
+                if (!document.getElementById('searchInput').value.trim()) {
+                    document.getElementById('resultsDiv').innerHTML = '<p class="status-msg">Ketik kata untuk mulai mencari...</p>';
+                }
+            }
         }
 
         function switchToSearchView() {
@@ -1273,21 +1726,47 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
         function switchToHomeView() {
             closeActiveCard();
             isSearchView = false;
+            currentListMode = null;
             document.getElementById('searchInput').value = '';
             document.getElementById('homeView').style.display = 'block';
             document.getElementById('searchView').style.display = 'none';
             document.getElementById('clearSearchBtn').style.display = 'none';
             document.getElementById('resultsDiv').innerHTML = '<p class="status-msg">Ketik kata untuk mulai mencari...</p>';
+            refreshAllBookmarkUI();
+        }
+
+        function buildResultsHeader(titleText, titleId) {
+            const row = document.createElement('div');
+            row.className = 'results-header-row';
+
+            const backBtn = document.createElement('button');
+            backBtn.type = 'button';
+            backBtn.className = 'back-inline-btn';
+            backBtn.innerText = '← Beranda';
+            backBtn.onclick = switchToHomeView;
+
+            const title = document.createElement('div');
+            title.className = 'section-title';
+            if (titleId) title.id = titleId;
+            title.innerText = titleText;
+
+            row.appendChild(backBtn);
+            row.appendChild(title);
+            return row;
         }
 
         // Filter Kalimat langsung dari Kolom C ("contoh kalimat")
-        function showContohKalimat() {
-            switchToSearchView();
-            closeActiveCard();
-            document.getElementById('searchInput').value = '';
+        function showContohKalimat(silent) {
+            if (!silent) {
+                switchToSearchView();
+                closeActiveCard();
+                document.getElementById('searchInput').value = '';
+            }
+            currentListMode = 'kalimat';
             
             const resultsDiv = document.getElementById('resultsDiv');
-            resultsDiv.innerHTML = '<div class="section-title" style="margin-top:0; margin-bottom:16px;">Kumpulan Contoh Kalimat</div>';
+            resultsDiv.innerHTML = '';
+            resultsDiv.appendChild(buildResultsHeader('Kumpulan Contoh Kalimat'));
 
             let filtered = dictionaryData.filter(item => {
                 const cat = (item.category || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -1297,11 +1776,56 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
             filtered.sort((a, b) => a.word.localeCompare(b.word));
 
             if (filtered.length === 0) {
-                resultsDiv.innerHTML += '<p class="status-msg">Belum ada isyarat berkategori "contoh kalimat" yang ditemukan.</p>';
+                const msg = document.createElement('p');
+                msg.className = 'status-msg';
+                msg.innerText = 'Belum ada isyarat berkategori "contoh kalimat" yang ditemukan.';
+                resultsDiv.appendChild(msg);
                 return;
             }
 
             filtered.forEach(item => {
+                resultsDiv.appendChild(createCardNode(item));
+            });
+        }
+
+        // Daftar Isyarat Tersimpan (Bookmark)
+        function showBookmarks(silent) {
+            if (!silent) {
+                switchToSearchView();
+                closeActiveCard();
+                document.getElementById('searchInput').value = '';
+            }
+            currentListMode = 'bookmarks';
+
+            const resultsDiv = document.getElementById('resultsDiv');
+            resultsDiv.innerHTML = '';
+
+            const byKey = new Map();
+            dictionaryData.forEach(item => {
+                const k = normalizeKey(item.word);
+                if (!byKey.has(k)) byKey.set(k, item);
+            });
+
+            const savedItems = loadBookmarks()
+                .map(w => byKey.get(normalizeKey(w)))
+                .filter(Boolean);
+
+            const titleText = savedItems.length > 0
+                ? `Isyarat Tersimpan (${savedItems.length})`
+                : 'Isyarat Tersimpan';
+            resultsDiv.appendChild(buildResultsHeader(titleText, 'bookmarksViewTitle'));
+
+            if (savedItems.length === 0) {
+                const msg = document.createElement('p');
+                msg.className = 'status-msg';
+                msg.innerText = dictionaryData.length === 0
+                    ? 'Memuat daftar isyarat tersimpan...'
+                    : 'Belum ada isyarat yang disimpan. Ketuk ikon ☆ pada kartu isyarat untuk menyimpannya di sini.';
+                resultsDiv.appendChild(msg);
+                return;
+            }
+
+            savedItems.forEach(item => {
                 resultsDiv.appendChild(createCardNode(item));
             });
         }
@@ -1369,6 +1893,7 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
 
         function handleSearchInput() {
             closeActiveCard();
+            currentListMode = 'search';
             const rawQuery = document.getElementById('searchInput').value;
             const queryNorm = normalizeText(rawQuery);
             const queryCompact = queryNorm.replace(/\s+/g, '');
@@ -1507,9 +2032,26 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
             const card = document.createElement('div');
             card.className = 'word-card';
 
+            const headerRow = document.createElement('div');
+            headerRow.className = 'card-header-row';
+
             const headerBtn = document.createElement('button');
+            headerBtn.type = 'button';
             headerBtn.className = 'card-header-btn';
-            headerBtn.innerHTML = `<span>${escapeHtml(item.word)}</span><span class="arrow-icon">▼</span>`;
+            headerBtn.innerHTML = `<span class="card-word-text">${escapeHtml(item.word)}</span><span class="arrow-icon">▼</span>`;
+
+            const savedNow = isBookmarked(item.word);
+            const bookmarkBtn = document.createElement('button');
+            bookmarkBtn.type = 'button';
+            bookmarkBtn.className = 'card-bookmark-btn' + (savedNow ? ' saved' : '');
+            bookmarkBtn.dataset.word = item.word;
+            bookmarkBtn.innerText = savedNow ? '★' : '☆';
+            bookmarkBtn.title = savedNow ? 'Hapus dari tersimpan' : 'Simpan isyarat';
+            bookmarkBtn.setAttribute('aria-label', savedNow ? 'Hapus dari tersimpan' : 'Simpan isyarat');
+            bookmarkBtn.onclick = function(e) {
+                e.stopPropagation();
+                toggleBookmark(item.word, card);
+            };
 
             const body = document.createElement('div');
             body.className = 'card-body';
@@ -1526,7 +2068,9 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
                 renderCardVideos(body, item);
             };
 
-            card.appendChild(headerBtn);
+            headerRow.appendChild(headerBtn);
+            headerRow.appendChild(bookmarkBtn);
+            card.appendChild(headerRow);
             card.appendChild(body);
             return card;
         }
@@ -1585,7 +2129,7 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
                                     </button>
                                 </div>
                                 <div class="action-row-secondary">
-                                    <button type="button" class="action-btn" onclick="openShareModal('${escapeJs(item.word)}', '${escapeJs(parsed.watchUrl)}')">
+                                    <button type="button" class="action-btn share-trigger-btn" data-word="${escapeHtml(item.word)}" data-url="${escapeHtml(parsed.watchUrl)}">
                                         🔗 Salin
                                     </button>
                                     <a class="action-btn" href="${escapeHtml(parsed.watchUrl)}" target="_blank" rel="noopener">
@@ -1596,7 +2140,6 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
                         </div>
                     `;
                 } else {
-                    // Fallback jika bukan iframe YouTube standar
                     iframes[i].setAttribute('allowfullscreen', '');
                     html += `
                         <div class="video-item">
@@ -1612,7 +2155,7 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
                             <div class="action-controls">
                                 <div class="action-row-secondary">
                                     <button type="button" class="action-btn" onclick="toggleFullscreen(this.closest('.video-item'))">⛶ Penuh</button>
-                                    <button type="button" class="action-btn" onclick="openShareModal('${escapeJs(item.word)}', '${escapeJs(rawSrc)}')">🔗 Salin</button>
+                                    <button type="button" class="action-btn share-trigger-btn" data-word="${escapeHtml(item.word)}" data-url="${escapeHtml(rawSrc)}">🔗 Salin</button>
                                 </div>
                             </div>
                         </div>
@@ -1621,9 +2164,236 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
             }
 
             bodyContainer.innerHTML = html;
+            bodyContainer.querySelectorAll('.share-trigger-btn').forEach(btn => {
+                btn.onclick = () => openShareModal(btn.dataset.word, btn.dataset.url);
+            });
             ytToMount.forEach(entry => mountYoutubePlayer(entry.pKey, entry.parsed));
         }
 
+        // === MODAL PENGATURAN (TEMA + EKSPOR/IMPOR PROGRES) ===
+        function openSettingsModal() {
+            updateThemeButtonsUI(getThemePreference());
+            renderSettingsSummary();
+            document.getElementById('importDataInput').value = '';
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function renderSettingsSummary() {
+            const el = document.getElementById('settingsProgressSummary');
+            if (!el) return;
+
+            let unlocked = 1;
+            let totalStars = 0;
+            try {
+                const cRaw = localStorage.getItem(COURSE_KEY);
+                if (cRaw) {
+                    const c = JSON.parse(cRaw);
+                    if (c && Number.isFinite(c.unlocked)) unlocked = Math.max(1, c.unlocked);
+                    if (c && c.stars && typeof c.stars === 'object') {
+                        Object.values(c.stars).forEach(s => {
+                            if (typeof s === 'number' && s > 0) totalStars += s;
+                        });
+                    }
+                }
+            } catch (e) {}
+
+            const bmCount = loadBookmarks().length;
+            el.innerText = `Level terbuka: ${unlocked} · ⭐ ${totalStars} bintang · Tersimpan: ${bmCount} isyarat`;
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin);
+        }
+
+        function base64ToUtf8(b64) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        function buildBackupPayload() {
+            const data = {};
+            BACKUP_KEYS.forEach(key => {
+                const raw = localStorage.getItem(key);
+                if (raw !== null) {
+                    try {
+                        data[key] = JSON.parse(raw);
+                    } catch (e) {
+                        data[key] = raw;
+                    }
+                }
+            });
+            // Selalu sertakan bookmark & tema agar state pulih utuh
+            data[BOOKMARK_KEY] = loadBookmarks();
+            data[THEME_KEY] = getThemePreference();
+
+            return {
+                app: 'kamus-bisindo',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                data: data
+            };
+        }
+
+        function copyBackupCode() {
+            try {
+                const payload = buildBackupPayload();
+                const code = 'KB1:' + utf8ToBase64(JSON.stringify(payload));
+                copyToClipboard(code, 'Kode cadangan berhasil disalin!');
+            } catch (e) {
+                showToast('Gagal membuat kode cadangan.');
+            }
+        }
+
+        function downloadBackupFile() {
+            try {
+                const payload = buildBackupPayload();
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cadangan-kamus-bisindo-${getLocalDateKey()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('File cadangan diunduh!');
+            } catch (e) {
+                showToast('Gagal mengunduh file cadangan.');
+            }
+        }
+
+        function sanitizeBackupData(rawObj) {
+            const clean = {};
+
+            if (rawObj[COURSE_KEY] && typeof rawObj[COURSE_KEY] === 'object') {
+                const c = rawObj[COURSE_KEY];
+                const unlocked = Number.isInteger(c.unlocked) && c.unlocked >= 1 ? c.unlocked : 1;
+                const stars = {};
+                if (c.stars && typeof c.stars === 'object') {
+                    Object.keys(c.stars).forEach(k => {
+                        const val = parseInt(c.stars[k], 10);
+                        if (!isNaN(val) && val >= 0 && val <= 3) stars[k] = val;
+                    });
+                }
+                clean[COURSE_KEY] = { unlocked, stars };
+            }
+
+            if (rawObj[QUIZ_STATE_KEY] && typeof rawObj[QUIZ_STATE_KEY] === 'object') {
+                const q = rawObj[QUIZ_STATE_KEY];
+                if (Array.isArray(q.deck)) {
+                    clean[QUIZ_STATE_KEY] = {
+                        deck: q.deck,
+                        totalCards: typeof q.totalCards === 'number' ? q.totalCards : q.deck.length,
+                        currentItem: q.currentItem || null
+                    };
+                }
+            }
+
+            if (Array.isArray(rawObj[BOOKMARK_KEY])) {
+                const seen = new Set();
+                const list = [];
+                rawObj[BOOKMARK_KEY].forEach(w => {
+                    if (typeof w !== 'string') return;
+                    const t = w.trim();
+                    const k = normalizeKey(t);
+                    if (!k || seen.has(k)) return;
+                    seen.add(k);
+                    list.push(t);
+                });
+                clean[BOOKMARK_KEY] = list;
+            }
+
+            if (rawObj[THEME_KEY] === 'auto' || rawObj[THEME_KEY] === 'light' || rawObj[THEME_KEY] === 'dark') {
+                clean[THEME_KEY] = rawObj[THEME_KEY];
+            }
+
+            return clean;
+        }
+
+        function applyBackupText(rawText) {
+            const trimmed = String(rawText || '').trim();
+            if (!trimmed) {
+                showToast('Tempel kode cadangan atau pilih file dulu.');
+                return;
+            }
+
+            let parsed;
+            try {
+                if (trimmed.startsWith('KB1:')) {
+                    parsed = JSON.parse(base64ToUtf8(trimmed.slice(4).trim()));
+                } else {
+                    parsed = JSON.parse(trimmed);
+                }
+            } catch (e) {
+                showToast('Format cadangan tidak valid.');
+                return;
+            }
+
+            if (!parsed || typeof parsed !== 'object') {
+                showToast('Format cadangan tidak dikenali.');
+                return;
+            }
+
+            const dataObj = (parsed.app === 'kamus-bisindo' && parsed.data && typeof parsed.data === 'object')
+                ? parsed.data
+                : parsed;
+
+            const clean = sanitizeBackupData(dataObj);
+            const keys = Object.keys(clean);
+            if (keys.length === 0) {
+                showToast('Tidak ada data progres yang valid di dalam cadangan.');
+                return;
+            }
+
+            if (!confirm('Pulihkan progres dari cadangan? Data progres dan tersimpan saat ini akan diganti.')) {
+                return;
+            }
+
+            keys.forEach(k => {
+                try {
+                    const val = k === THEME_KEY ? clean[k] : JSON.stringify(clean[k]);
+                    localStorage.setItem(k, val);
+                } catch (e) {}
+            });
+
+            applyTheme(getThemePreference());
+            refreshAllBookmarkUI();
+            renderSettingsSummary();
+            document.getElementById('importDataInput').value = '';
+            if (currentListMode === 'bookmarks' && !openCardState) {
+                showBookmarks(true);
+            }
+            showToast('Progres berhasil dipulihkan!');
+        }
+
+        function restoreFromTextarea() {
+            applyBackupText(document.getElementById('importDataInput').value);
+        }
+
+        function handleImportFile(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => applyBackupText(reader.result);
+            reader.onerror = () => showToast('Gagal membaca file cadangan.');
+            reader.readAsText(file);
+        }
+
+        // === MODAL SALIN TAUTAN & UTILITAS ===
         function openShareModal(word, youtubeUrl) {
             currentShareWord = word;
             currentYoutubeUrl = youtubeUrl;
@@ -1647,9 +2417,9 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
 
         function copyToClipboard(text, msg) {
             if (navigator.clipboard) {
-                navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => prompt("Salin tautan ini:", text));
+                navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => prompt("Salin teks ini:", text));
             } else {
-                prompt("Salin tautan ini:", text);
+                prompt("Salin teks ini:", text);
             }
         }
 
@@ -1663,14 +2433,14 @@ const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
             const toast = document.getElementById("toast");
             toast.innerText = msg;
             toast.className = "show";
-            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.className = toast.className.replace("show", "");
+            }, 3000);
         }
 
         function escapeHtml(str) {
             return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-        function escapeJs(str) {
-            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
         }
     </script>
 
