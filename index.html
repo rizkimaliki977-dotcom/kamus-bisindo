@@ -1182,14 +1182,82 @@
         loadCsvData();
 
         function setupWordOfTheDay() {
+const DAILY_WORD_KEY = 'bisindo_daily_word_v1';
+
+        function getLocalDateKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function hashString(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            h ^= h >>> 16;
+            h = Math.imul(h, 0x85ebca6b);
+            h ^= h >>> 13;
+            h = Math.imul(h, 0xc2b2ae35);
+            h ^= h >>> 16;
+            return h >>> 0;
+        }
+
+        function pickDailyItem(dateKey) {
+            let bestItem = dictionaryData[0];
+            let bestScore = -1;
+
+            for (let i = 0; i < dictionaryData.length; i++) {
+                const item = dictionaryData[i];
+                const score = hashString(item.word.toLowerCase() + '|' + dateKey);
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestItem = item;
+                }
+            }
+            return bestItem;
+        }
+
+        function setupWordOfTheDay() {
             if (!dictionaryData || dictionaryData.length === 0) return;
-            const today = new Date();
-            const daySeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
-            const dayIndex = daySeed % dictionaryData.length;
-            
+
+            const dateKey = getLocalDateKey();
+            let chosen = null;
+
+            // 1. Pakai kata yang sudah terkunci untuk hari ini jika masih ada di database
+            try {
+                const saved = JSON.parse(localStorage.getItem(DAILY_WORD_KEY));
+                if (saved && saved.date === dateKey && saved.word) {
+                    chosen = dictionaryData.find(item => item.word === saved.word) || null;
+                }
+            } catch (e) {}
+
+            // 2. Jika belum ada (atau katanya dihapus dari Sheets), pilih pakai hash deterministik
+            if (!chosen) {
+                chosen = pickDailyItem(dateKey);
+                try {
+                    localStorage.setItem(DAILY_WORD_KEY, JSON.stringify({
+                        date: dateKey,
+                        word: chosen.word
+                    }));
+                } catch (e) {}
+            }
+
             const container = document.getElementById('dailyIsyaratContainer');
+            if (!container) return;
+
+            // Cegah render ulang saat CSV segar selesai diunduh jika kata sudah sama
+            if (container.dataset.word === chosen.word && container.querySelector('.word-card')) {
+                return;
+            }
+
+            container.dataset.word = chosen.word;
             container.innerHTML = '';
-            container.appendChild(createCardNode(dictionaryData[dayIndex]));
+            container.appendChild(createCardNode(chosen));
+        }
         }
 
         function switchToSearchView() {
