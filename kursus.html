@@ -7,7 +7,24 @@
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1a1a1a">
+    <meta name="theme-color" content="#f8f9fa">
+
+    <!-- Terapkan Tema Lebih Awal (Mencegah Kedip) -->
+    <script>
+      (function() {
+        const THEME_KEY = 'bisindo_theme_v1';
+        let mode = 'auto';
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'light' || saved === 'dark' || saved === 'auto') mode = saved;
+        } catch (e) {}
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolved = mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode;
+        document.documentElement.setAttribute('data-theme', resolved);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121212' : '#f8f9fa');
+      })();
+    </script>
     
     <style>
         :root {
@@ -15,7 +32,7 @@
             --border-color: #e0e0e0; --card-bg: #ffffff; --btn-bg: #ffffff;
             --btn-hover: #f1f3f5; --shadow: rgba(0,0,0,0.05); --subtext-color: #6c757d;
             --accent-green: #2ecc71; --accent-red: #e74c3c; --accent-blue: #3498db;
-            --accent-blue-soft: rgba(52, 152, 219, 0.14); --star-color: #f1c40f;
+            --accent-blue-soft: rgba(52, 152, 219, 0.14); --star-color: #e09f00;
         }
 
         [data-theme="dark"] {
@@ -23,6 +40,7 @@
             --border-color: #333333; --card-bg: #1e1e1e; --btn-bg: #2d2d2d;
             --btn-hover: #3a3a3a; --shadow: rgba(0,0,0,0.3); --subtext-color: #aaaaaa;
             --accent-blue: #5dade2; --accent-blue-soft: rgba(93, 173, 226, 0.18);
+            --star-color: #f4c430;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -87,9 +105,50 @@
             100% { transform: translateX(0); }
         }
 
-        /* Video Container, Fullscreen Stage & Kotak Penutup */
+        /* Video Container, Meta Row, Fullscreen Stage & Kotak Penutup */
         .video-block { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-        .creator-row { text-align: left; font-size: 12px; font-weight: 600; color: var(--subtext-color); display: none; padding-left: 2px; }
+        .video-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 28px;
+        }
+        .creator-row {
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--subtext-color);
+            visibility: hidden;
+            padding-left: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .bookmark-pill {
+            margin-left: auto;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--btn-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--subtext-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bookmark-pill:hover { background: var(--btn-hover); color: var(--text-color); }
+        .bookmark-pill.saved {
+            color: var(--star-color);
+            border-color: rgba(241, 196, 15, 0.55);
+            background: rgba(241, 196, 15, 0.12);
+        }
+
         .fullscreen-stage {
             position: relative;
             width: 100%;
@@ -336,15 +395,87 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <script>
-        // Tema Sistem
-        function initTheme() {
+        const THEME_KEY = 'bisindo_theme_v1';
+        const BOOKMARK_KEY = 'bisindo_bookmarks_v1';
+
+        // === TEMA MANUAL + SISTEM ===
+        function getThemePreference() {
+            try {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved === 'light' || saved === 'dark' || saved === 'auto') return saved;
+            } catch (e) {}
+            return 'auto';
+        }
+
+        function applyTheme(mode) {
+            const pref = (mode === 'light' || mode === 'dark' || mode === 'auto') ? mode : 'auto';
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-                document.body.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            const resolved = pref === 'auto' ? (prefersDark ? 'dark' : 'light') : pref;
+            document.documentElement.setAttribute('data-theme', resolved);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121212' : '#f8f9fa');
+        }
+
+        function initTheme() {
+            applyTheme(getThemePreference());
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if (getThemePreference() === 'auto') applyTheme('auto');
+                });
+            }
+            window.addEventListener('storage', (e) => {
+                if (e.key === THEME_KEY) applyTheme(getThemePreference());
+                if (e.key === BOOKMARK_KEY) syncBookmarkButtons();
             });
         }
         initTheme();
+
+        // === BOOKMARK HELPERS ===
+        function normalizeKey(str) {
+            return String(str || '').trim().toLowerCase();
+        }
+
+        function loadBookmarks() {
+            try {
+                const raw = localStorage.getItem(BOOKMARK_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed.filter(x => typeof x === 'string' && x.trim()) : [];
+            } catch (e) { return []; }
+        }
+
+        function isBookmarked(word) {
+            const target = normalizeKey(word);
+            return !!target && loadBookmarks().some(w => normalizeKey(w) === target);
+        }
+
+        function toggleBookmarkForBtn(btn) {
+            const word = (btn && btn.dataset.word || '').trim();
+            const key = normalizeKey(word);
+            if (!key) return;
+
+            const list = loadBookmarks();
+            const idx = list.findIndex(w => normalizeKey(w) === key);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.unshift(word);
+
+            try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list)); } catch (e) {}
+            syncBookmarkButtons();
+        }
+
+        function syncBookmarkButtons() {
+            const savedSet = new Set(loadBookmarks().map(normalizeKey));
+            document.querySelectorAll('.bookmark-pill').forEach(btn => {
+                const saved = savedSet.has(normalizeKey(btn.dataset.word));
+                btn.classList.toggle('saved', saved);
+                btn.innerText = saved ? '★ Disimpan' : '☆ Simpan';
+            });
+        }
+
+        function buildBookmarkButtonHtml(word) {
+            const saved = isBookmarked(word);
+            return `<button type="button" class="bookmark-pill${saved ? ' saved' : ''}" data-word="${escapeHtml(word)}" onclick="toggleBookmarkForBtn(this)">${saved ? '★ Disimpan' : '☆ Simpan'}</button>`;
+        }
 
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape' || event.keyCode === 27) {
@@ -496,7 +627,7 @@
                 const vData = meta.player.getVideoData();
                 if (vData && vData.author) {
                     el.innerText = '🎥 ' + vData.author;
-                    el.style.display = 'block';
+                    el.style.visibility = 'visible';
                 }
             } catch (e) {}
         }
@@ -855,7 +986,6 @@
             
             fcMistakes = 0; qzMistakes = 0;
 
-            // Putaran 1: semua kata diacak; Putaran 2: kata kuis diacak terpisah
             let round1 = [...levelItems];
             shuffleArray(round1);
 
@@ -914,7 +1044,7 @@
             document.getElementById('fcContent').classList.add('hidden');
             document.getElementById('fcAnswerSection').classList.remove('hidden');
             
-            renderVideoInto(document.getElementById('fcVideoContainer'), fcCurrent.rawHtml, '', false);
+            renderVideoInto(document.getElementById('fcVideoContainer'), fcCurrent.rawHtml, '', false, fcCurrent.word);
         }
 
         function fcNextCard(isRemembered) {
@@ -946,7 +1076,7 @@
             document.getElementById('qzProgressTxt').innerText = pct + '%';
 
             const coverHtml = buildCoverOverlayHtml(qzCurrent.cover);
-            renderVideoInto(document.getElementById('qzVideoContainer'), qzCurrent.rawHtml, coverHtml, true);
+            renderVideoInto(document.getElementById('qzVideoContainer'), qzCurrent.rawHtml, coverHtml, true, qzCurrent.word);
 
             let options = generateOptions(qzCurrent);
             let optContainer = document.getElementById('qzOptionsContainer');
@@ -991,9 +1121,7 @@
                 btn.classList.add('correct');
                 btn.innerHTML += '<span>✅</span>';
 
-                // Buka penutup teks secara halus saat jawaban benar
                 document.querySelectorAll('#qzVideoContainer .cover-overlay').forEach(el => el.classList.add('revealed'));
-                
                 document.querySelectorAll('.option-btn').forEach(b => { if (b !== btn) b.classList.add('disabled'); });
 
                 if (hasGuessedWrongQz) {
@@ -1137,7 +1265,7 @@
             return { videoId, start, end, host };
         }
 
-        function renderVideoInto(container, rawHtml, coverHtml, isQuiz) {
+        function renderVideoInto(container, rawHtml, coverHtml, isQuiz, word) {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = rawHtml;
             const iframe = tempDiv.querySelector('iframe');
@@ -1149,10 +1277,14 @@
             const rawSrc = iframe.getAttribute('src') || '';
             const parsed = parseYoutubeData(rawSrc);
             const pKey = 'c' + (++playerSeq);
+            const bookmarkHtml = buildBookmarkButtonHtml(word);
 
             if (parsed.videoId) {
                 container.innerHTML = `
-                    <div class="creator-row" id="creator-${pKey}"></div>
+                    <div class="video-meta-row">
+                        <div class="creator-row" id="creator-${pKey}"></div>
+                        ${bookmarkHtml}
+                    </div>
                     <div class="fullscreen-stage">
                         <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
                         <div class="iframe-wrapper">
@@ -1183,6 +1315,10 @@
             } else {
                 if (!isQuiz) iframe.setAttribute('allowfullscreen', '');
                 container.innerHTML = `
+                    <div class="video-meta-row">
+                        <div></div>
+                        ${bookmarkHtml}
+                    </div>
                     <div class="fullscreen-stage">
                         <button type="button" class="exit-fs-btn" onclick="exitVideoFullscreen()">✕ Keluar Layar Penuh</button>
                         <div class="iframe-wrapper">
